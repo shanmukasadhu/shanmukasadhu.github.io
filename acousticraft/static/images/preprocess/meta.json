@@ -1,0 +1,36 @@
+{
+  "patient_id": "CQ500-CT-166",
+  "dicom_dir": "/Users/shanmukasadhu/Downloads/500CTScans/qure.headct.study/CQ500CT166 CQ500CT166/Unknown Study/CT 0.625mm",
+  "source_kind": "dicom",
+  "shape_after_resample_xyz": [
+    256,
+    256,
+    144
+  ],
+  "spacing_xyz_mm": [
+    0.976562,
+    0.976562,
+    1.2568780487804878
+  ],
+  "head_center_ellipse_frac": 0.35,
+  "mapping": "hounsfield2density \u2192 c=1.33*rho+167; attenuation via HU tissue classes",
+  "body_fraction": 0.32387426164415145,
+  "n_slider_slices": 72,
+  "flow_dir": "flow",
+  "figures": [
+    "00_pipeline_strip.png",
+    "01_dicom_hu.png",
+    "02_head_mask.png",
+    "03_cleaned_hu.png",
+    "04_density.png",
+    "05_sound_speed.png",
+    "06_attenuation.png",
+    "07_cleaned_acoustic_model.png",
+    "cleanup_3d_before_after.png",
+    "overview_1_dicom_hu.png",
+    "overview_2_head_mask.png",
+    "overview_3_cleaned_hu.png",
+    "overview_4_sound_speed.png",
+    "overview_5_density.png"
+  ]
+}

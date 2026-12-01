@@ -1,0 +1,112 @@
+{
+  "patient": "FocusLocationStudy",
+  "n_locations": 5,
+  "locations": [
+    {
+      "id": "shallow-center",
+      "label": "Shallow Center",
+      "short": "Shallow",
+      "blurb": "Near-field target, closer to the lens / skull entry.",
+      "focus_ijk": [
+        130,
+        189,
+        228
+      ],
+      "focus_shift_mm": 2.039607805437109,
+      "focus_volume_overlap_pct": 49.172463420484526,
+      "focus_peak_abs_Pa": 2.7627532482147217,
+      "focus_rms_prms_Pa": 1.0710715798509014,
+      "fwhm_y_mm": 6.0,
+      "fwhm_z_mm": 4.0,
+      "panel": "shallow-center/panel.jpg",
+      "thumb": "shallow-center/thumb.jpg",
+      "map_x_pct": 50.03621709855132,
+      "map_y_pct": 62.38712776176754
+    },
+    {
+      "id": "deep-center",
+      "label": "Deep Center",
+      "short": "Deep",
+      "blurb": "Deep midline target, farther along the beam path.",
+      "focus_ijk": [
+        264,
+        189,
+        228
+      ],
+      "focus_shift_mm": 2.828427124746188,
+      "focus_volume_overlap_pct": 44.32717678100264,
+      "focus_peak_abs_Pa": 1.9048503637313843,
+      "focus_rms_prms_Pa": 0.7108337664493942,
+      "fwhm_y_mm": 4.800000000000001,
+      "fwhm_z_mm": 4.0,
+      "panel": "deep-center/panel.jpg",
+      "thumb": "deep-center/thumb.jpg",
+      "map_x_pct": 50.03621709855132,
+      "map_y_pct": 23.86235762316454
+    },
+    {
+      "id": "left-lateral",
+      "label": "Left Lateral",
+      "short": "Left",
+      "blurb": "Off-midline target toward the left hemisphere.",
+      "focus_ijk": [
+        174,
+        126,
+        228
+      ],
+      "focus_shift_mm": 1.697056274847718,
+      "focus_volume_overlap_pct": 28.08827056848165,
+      "focus_peak_abs_Pa": 1.443535327911377,
+      "focus_rms_prms_Pa": 0.46163743950172886,
+      "fwhm_y_mm": 2.8000000000000003,
+      "fwhm_z_mm": 4.800000000000001,
+      "panel": "left-lateral/panel.jpg",
+      "thumb": "left-lateral/thumb.jpg",
+      "map_x_pct": 33.357478065700874,
+      "map_y_pct": 49.73720323864416
+    },
+    {
+      "id": "right-lateral",
+      "label": "Right Lateral",
+      "short": "Right",
+      "blurb": "Off-midline target toward the right hemisphere.",
+      "focus_ijk": [
+        174,
+        252,
+        228
+      ],
+      "focus_shift_mm": 1.64924225024706,
+      "focus_volume_overlap_pct": 32.74166466778604,
+      "focus_peak_abs_Pa": 1.980289101600647,
+      "focus_rms_prms_Pa": 0.6513619884120092,
+      "fwhm_y_mm": 4.4,
+      "fwhm_z_mm": 3.2,
+      "panel": "right-lateral/panel.jpg",
+      "thumb": "right-lateral/thumb.jpg",
+      "map_x_pct": 66.71495613140175,
+      "map_y_pct": 49.73720323864416
+    },
+    {
+      "id": "diagonal-offcenter",
+      "label": "Diagonal Off-Center",
+      "short": "Diagonal",
+      "blurb": "Combined depth + lateral offset \u2014 hardest steering case.",
+      "focus_ijk": [
+        222,
+        252,
+        296
+      ],
+      "focus_shift_mm": 2.8284271247461903,
+      "focus_volume_overlap_pct": 52.33869033341329,
+      "focus_peak_abs_Pa": 1.1652153730392456,
+      "focus_rms_prms_Pa": 0.47193271008407867,
+      "fwhm_y_mm": 6.0,
+      "fwhm_z_mm": 4.4,
+      "panel": "diagonal-offcenter/panel.jpg",
+      "thumb": "diagonal-offcenter/thumb.jpg",
+      "map_x_pct": 66.71495613140175,
+      "map_y_pct": 35.93728557705503
+    }
+  ],
+  "default_id": "shallow-center"
+}

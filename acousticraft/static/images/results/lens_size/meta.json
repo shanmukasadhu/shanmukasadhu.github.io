@@ -1,0 +1,73 @@
+{
+  "patient": "LensSizeStudy",
+  "n_locations": 4,
+  "locations": [
+    {
+      "id": "twentypercent",
+      "label": "20% Lens Size",
+      "short": "20%",
+      "blurb": "Smallest lens footprint. Typically broadens the focal region (larger FWHM) while keeping usable overlap.",
+      "focus_shift_mm": 4.436214602563758,
+      "focus_volume_overlap_pct": 89.68577596545934,
+      "focus_peak_abs_Pa": 0.6089168787002563,
+      "fwhm_y_mm": 9.600000000000001,
+      "fwhm_z_mm": 6.4,
+      "focus_peak_ijk": [
+        163,
+        188,
+        227
+      ]
+    },
+    {
+      "id": "fortypercent",
+      "label": "40% Lens Size",
+      "short": "40%",
+      "blurb": "Mid-size lens aperture. Balances overlap and peak strength with improved lateral confinement.",
+      "focus_shift_mm": 0.5656854249492461,
+      "focus_volume_overlap_pct": 45.670424562245145,
+      "focus_peak_abs_Pa": 1.9978892803192139,
+      "fwhm_y_mm": 4.800000000000001,
+      "fwhm_z_mm": 4.0,
+      "focus_peak_ijk": [
+        175,
+        189,
+        229
+      ]
+    },
+    {
+      "id": "sixtypercent",
+      "label": "60% Lens Size (Ten Transducer run)",
+      "short": "60%",
+      "blurb": "Intermediate geometry expressed via the 10-transducer run. Improves focus localization while maintaining moderate overlap.",
+      "focus_shift_mm": 0.9797958971132678,
+      "focus_volume_overlap_pct": 26.840969057327897,
+      "focus_peak_abs_Pa": 3.0565690994262695,
+      "fwhm_y_mm": 3.2,
+      "fwhm_z_mm": 2.8000000000000003,
+      "focus_peak_ijk": [
+        173,
+        187,
+        229
+      ]
+    },
+    {
+      "id": "hundredpercent",
+      "label": "100% Lens Size",
+      "short": "100%",
+      "blurb": "Largest lens aperture. Y/Z FWHM is smallest in this set, at the cost of reduced volume overlap.",
+      "focus_shift_mm": 0.8944271909999222,
+      "focus_volume_overlap_pct": 19.18925401775006,
+      "focus_peak_abs_Pa": 3.7603530883789062,
+      "fwhm_y_mm": 2.8000000000000003,
+      "fwhm_z_mm": 2.4000000000000004,
+      "focus_peak_ijk": [
+        176,
+        188,
+        228
+      ]
+    }
+  ],
+  "default_id": "twentypercent",
+  "along_beam_start_mm": 40.0,
+  "along_beam_figure": "lens_size_along_beam.png"
+}

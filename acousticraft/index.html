@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="AcoustiCraft: CT pre-processing pipeline and transcranial focusing results.">
+  <meta name="keywords" content="AcoustiCraft, transcranial ultrasound, acoustic lens, results">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pre-Processing &amp; Results &middot; AcoustiCraft</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <script defer src="./static/js/transducer_lattice_data.js"></script>
+  <script defer src="./static/js/preprocess.js"></script>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-2 publication-title">Pre-Processing &amp; Results</h1>
+          <h2 class="subtitle is-6">
+            AcoustiCraft: Printable Acoustic Geometry Synthesis through Physics-Informed Neural Design
+          </h2>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="../index.html"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fas fa-arrow-left"></i>
+                  </span>
+                  <span>Home</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://www.google.com"
+                   class="external-link button is-normal is-rounded is-dark"
+                   target="_blank" rel="noopener noreferrer">
+                  <span class="icon">
+                      <i class="fas fa-file-pdf"></i>
+                  </span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://www.google.com"
+                   class="external-link button is-normal is-rounded is-dark"
+                   target="_blank" rel="noopener noreferrer">
+                  <span class="icon">
+                      <i class="fab fa-github"></i>
+                  </span>
+                  <span>Code</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Pre-Processing</h2>
+        <div class="content has-text-justified">
+          <p>
+            Personalized transcranial focusing begins with patient CT. AcoustiCraft converts a clinical DICOM series into a volumetric acoustic medium that differentiable wave solvers can consume: sound speed <em>c</em>, density <em>&rho;</em>, and attenuation <em>&alpha;</em> on a shared (x,&nbsp;y,&nbsp;z) grid. Below we walk through the full pipeline on a real CQ500 head CT (<strong>CQ500-CT-166</strong>, 0.625&nbsp;mm series)&mdash;the same patient used in our printable-lens experiments.
+          </p>
+        </div>
+
+        <div class="preprocess-stage"
+             aria-label="DICOM to acoustic model pipeline on CQ500-CT-166"
+             data-pp-flow-viewer
+             data-n-slices="72"
+             data-flow-base="./static/images/preprocess/flow/">
+          <p class="pp-overview-title">DICOM &rarr; acoustic model &middot; CQ500-CT-166</p>
+          <div class="pp-flow">
+            <figure class="pp-flow-step">
+              <div class="pp-flow-label">DICOM HU</div>
+              <div class="pp-flow-panel">
+                <img data-pp-channel="hu"
+                     src="./static/images/preprocess/flow/hu/slice_036.jpg"
+                     alt="DICOM HU axial slice"/>
+                <img class="pp-flow-cbar"
+                     src="./static/images/preprocess/flow/cbars/hu.png"
+                     alt="HU color scale"/>
+              </div>
+            </figure>
+            <div class="pp-flow-arrow" aria-hidden="true">
+              <span class="pp-arrow-shaft"></span>
+              <span class="pp-arrow-head"></span>
+              <span class="pp-arrow-pulse"></span>
+            </div>
+            <figure class="pp-flow-step">
+              <div class="pp-flow-label">Head mask</div>
+              <div class="pp-flow-panel">
+                <img data-pp-channel="mask"
+                     src="./static/images/preprocess/flow/mask/slice_036.jpg"
+                     alt="Head mask overlay axial slice"/>
+                <img class="pp-flow-cbar"
+                     src="./static/images/preprocess/flow/cbars/hu.png"
+                     alt="HU color scale"/>
+              </div>
+            </figure>
+            <div class="pp-flow-arrow" aria-hidden="true">
+              <span class="pp-arrow-shaft"></span>
+              <span class="pp-arrow-head"></span>
+              <span class="pp-arrow-pulse"></span>
+            </div>
+            <figure class="pp-flow-step">
+              <div class="pp-flow-label">Cleaned HU</div>
+              <div class="pp-flow-panel">
+                <img data-pp-channel="cleaned"
+                     src="./static/images/preprocess/flow/cleaned/slice_036.jpg"
+                     alt="Cleaned HU axial slice"/>
+                <img class="pp-flow-cbar"
+                     src="./static/images/preprocess/flow/cbars/hu.png"
+                     alt="HU color scale"/>
+              </div>
+            </figure>
+            <div class="pp-flow-arrow" aria-hidden="true">
+              <span class="pp-arrow-shaft"></span>
+              <span class="pp-arrow-head"></span>
+              <span class="pp-arrow-pulse"></span>
+            </div>
+            <figure class="pp-flow-step">
+              <div class="pp-flow-label">Sound speed</div>
+              <div class="pp-flow-panel">
+                <img data-pp-channel="sound_speed"
+                     src="./static/images/preprocess/flow/sound_speed/slice_036.jpg"
+                     alt="Sound speed axial slice"/>
+                <img class="pp-flow-cbar"
+                     src="./static/images/preprocess/flow/cbars/sound_speed.png"
+                     alt="Sound speed color scale"/>
+              </div>
+            </figure>
+            <div class="pp-flow-arrow" aria-hidden="true">
+              <span class="pp-arrow-shaft"></span>
+              <span class="pp-arrow-head"></span>
+              <span class="pp-arrow-pulse"></span>
+            </div>
+            <figure class="pp-flow-step">
+              <div class="pp-flow-label">Density</div>
+              <div class="pp-flow-panel">
+                <img data-pp-channel="density"
+                     src="./static/images/preprocess/flow/density/slice_036.jpg"
+                     alt="Density axial slice"/>
+                <img class="pp-flow-cbar"
+                     src="./static/images/preprocess/flow/cbars/density.png"
+                     alt="Density color scale"/>
+              </div>
+            </figure>
+          </div>
+
+          <div class="pp-flow-controls">
+            <label class="pp-slice-label" data-pp-flow-label for="pp-flow-slider">Slice 37 / 72</label>
+            <input id="pp-flow-slider"
+                   data-pp-flow-slider
+                   class="pp-slice-slider"
+                   type="range"
+                   min="0"
+                   max="71"
+                   value="36"
+                   step="1"
+                   aria-label="Axial slice for end-to-end overview"/>
+          </div>
+          <p class="pp-overview-caption">
+            Drag the slider to scrub the same axial plane through every stage of the pipeline on <strong>CQ500-CT-166</strong>.
+          </p>
+
+          <h3 class="title is-4 pp-subhead">3D cleanup: before &amp; after</h3>
+          <div class="content has-text-justified">
+            <p>
+              Head masking removes scanner cradle and table geometry that would otherwise corrupt the acoustic medium. Soft-tissue and skull isosurfaces of the same volume are shown before and after cleanup.
+            </p>
+          </div>
+          <figure class="pp-cleanup-figure">
+            <img src="./static/images/preprocess/cleanup_3d_before_after.png"
+                 alt="3D before and after head cleanup for CQ500-CT-166 showing removal of scanner artifacts"/>
+            <figcaption>
+              Left: raw DICOM volume with cradle / table artifacts. Right: head-masked volume with exterior forced to air.
+            </figcaption>
+          </figure>
+        </div>
+        <br>
+
+
+        <h2 class="title is-3">Results</h2>
+        <h3 class="title is-4">CT-166 · Focus Observatory</h3>
+        <div class="content has-text-justified">
+          <p>
+            On <strong>CQ500-CT-166</strong>, AcoustiCraft synthesizes a printable volumetric lens that focuses a 500&nbsp;kHz continuous-wave field through the heterogeneous skull. Below, Helmholtz |P| is rendered as a luminous overlay on the CT-derived sound-speed anatomy&mdash;scrub along the beam to watch energy enter from the transducer, refract through bone, and lock onto the intracranial target.
+          </p>
+        </div>
+
+        <div class="focus-observatory"
+             data-beam-viewer
+             data-n-slices="72"
+             data-focus-slice="49"
+             data-beam-base="./static/images/results/ct166/beam/"
+             data-x-mm='[6.9,8.74,10.12,11.96,13.34,15.18,16.56,18.4,20.24,21.62,23.46,24.84,26.68,28.52,29.9,31.74,33.12,34.96,36.34,38.18,40.02,41.4,43.24,44.62,46.46,47.84,49.68,51.52,52.9,54.74,56.12,57.96,59.34,61.18,63.02,64.4,66.24,67.62,69.46,71.3,72.68,74.52,75.9,77.74,79.12,80.96,82.8,84.18,86.02,87.4,89.24,90.62,92.46,94.3,95.68,97.52,98.9,100.74,102.12,103.96,105.8,107.18,109.02,110.4,112.24,114.08,115.46,117.3,118.68,120.52,121.9,123.74]'>
+
+          <div class="fo-metrics" aria-label="Focus quality metrics">
+            <div class="fo-metric">
+              <span class="fo-metric-value">0.46&nbsp;mm</span>
+              <span class="fo-metric-label">Focus shift</span>
+            </div>
+            <div class="fo-metric">
+              <span class="fo-metric-value">30.2%</span>
+              <span class="fo-metric-label">Focus volume overlap</span>
+            </div>
+            <div class="fo-metric">
+              <span class="fo-metric-value">3.7&nbsp;mm</span>
+              <span class="fo-metric-label">FWHM (y / z)</span>
+            </div>
+            <div class="fo-metric">
+              <span class="fo-metric-value">500&nbsp;kHz</span>
+              <span class="fo-metric-label">Drive frequency</span>
+            </div>
+          </div>
+
+          <div class="fo-beam-stage">
+            <div class="fo-beam-frame">
+              <img data-beam-img
+                   src="./static/images/results/ct166/beam/slice_049.jpg"
+                   alt="YZ pressure overlay on anatomy along the acoustic beam"/>
+              <div class="fo-beam-badge">Beam plane · YZ</div>
+            </div>
+            <div class="fo-beam-controls">
+              <label class="pp-slice-label" data-beam-label for="fo-beam-slider">
+                Depth 87.4 mm · at focus
+              </label>
+              <input id="fo-beam-slider"
+                     data-beam-slider
+                     class="pp-slice-slider fo-beam-slider"
+                     type="range"
+                     min="0"
+                     max="71"
+                     value="49"
+                     step="1"
+                     aria-label="Beam depth along propagation axis"/>
+              <div class="fo-beam-ends">
+                <span>Transducer</span>
+                <span>Past focus</span>
+              </div>
+            </div>
+            <p class="fo-caption">
+              Scrub along the propagation axis: anatomy in grayscale, |P| as an inferno glow, teal crosshair at the training focus.
+            </p>
+          </div>
+
+          <figure class="fo-figure">
+            <img src="./static/images/results/ct166/focus_profiles.png"
+                 alt="Relative pressure lineouts through the CT-166 focus"/>
+            <figcaption>
+              Relative |P| lineouts through the focus (body tissue only). Shaded band marks the &plusmn;4&nbsp;mm training focus radius.
+            </figcaption>
+          </figure>
+        </div>
+        <br>
+
+        <h3 class="title is-4">Focus Constellation</h3>
+        <div class="content has-text-justified">
+          <p>
+            Beyond a single midline target, AcoustiCraft steers printable lenses to five intracranial aim points&mdash;shallow and deep midline, left/right lateral, and a combined diagonal offset. Click a target on the depth&times;lateral map (or a thumbnail) to inspect the steered |P| field and focus-quality metrics.
+          </p>
+        </div>
+
+        <div class="focus-constellation"
+             data-focus-constellation
+             data-asset-base="./static/images/results/focus_locations/">
+
+          <div class="fc-layout">
+            <div class="fc-map-wrap">
+              <p class="fc-map-title">Target map · depth &times; lateral</p>
+              <div class="fc-map">
+                <img src="./static/images/results/focus_locations/constellation_map.png"
+                     alt="Focus constellation map on CT anatomy"/>
+                <button type="button" class="fc-hotspot is-active" data-fc-id="shallow-center"
+                        style="left:50.0%; top:62.4%;" aria-label="Shallow Center" title="Shallow Center"></button>
+                <button type="button" class="fc-hotspot" data-fc-id="deep-center"
+                        style="left:50.0%; top:23.9%;" aria-label="Deep Center" title="Deep Center"></button>
+                <button type="button" class="fc-hotspot" data-fc-id="left-lateral"
+                        style="left:33.4%; top:49.7%;" aria-label="Left Lateral" title="Left Lateral"></button>
+                <button type="button" class="fc-hotspot" data-fc-id="right-lateral"
+                        style="left:66.7%; top:49.7%;" aria-label="Right Lateral" title="Right Lateral"></button>
+                <button type="button" class="fc-hotspot" data-fc-id="diagonal-offcenter"
+                        style="left:66.7%; top:35.9%;" aria-label="Diagonal Off-Center" title="Diagonal Off-Center"></button>
+              </div>
+            </div>
+
+            <div class="fc-detail">
+              <div class="fc-panel-frame">
+                <img data-fc-panel
+                     src="./static/images/results/focus_locations/shallow-center/panel.jpg"
+                     alt="Pressure field for selected focus location"/>
+              </div>
+              <h4 class="fc-label" data-fc-label>Shallow Center</h4>
+              <p class="fc-blurb" data-fc-blurb>Near-field target, closer to the lens / skull entry.</p>
+              <div class="fc-metrics">
+                <div class="fc-metric">
+                  <span class="fc-metric-value" data-fc-shift>2.04 mm</span>
+                  <span class="fc-metric-label">Focus shift</span>
+                </div>
+                <div class="fc-metric">
+                  <span class="fc-metric-value" data-fc-overlap>49.2%</span>
+                  <span class="fc-metric-label">Volume overlap</span>
+                </div>
+                <div class="fc-metric">
+                  <span class="fc-metric-value" data-fc-fwhm>6.0 / 4.0 mm</span>
+                  <span class="fc-metric-label">FWHM y / z</span>
+                </div>
+                <div class="fc-metric">
+                  <span class="fc-metric-value" data-fc-peak>2.76</span>
+                  <span class="fc-metric-label">Peak |P|</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fc-thumbs" role="tablist" aria-label="Focus location targets">
+            <button type="button" class="fc-thumb is-active" data-fc-id="shallow-center" role="tab" aria-selected="true">
+              <img src="./static/images/results/focus_locations/shallow-center/thumb.jpg" alt=""/>
+              <span>Shallow</span>
+            </button>
+            <button type="button" class="fc-thumb" data-fc-id="deep-center" role="tab" aria-selected="false">
+              <img src="./static/images/results/focus_locations/deep-center/thumb.jpg" alt=""/>
+              <span>Deep</span>
+            </button>
+            <button type="button" class="fc-thumb" data-fc-id="left-lateral" role="tab" aria-selected="false">
+              <img src="./static/images/results/focus_locations/left-lateral/thumb.jpg" alt=""/>
+              <span>Left</span>
+            </button>
+            <button type="button" class="fc-thumb" data-fc-id="right-lateral" role="tab" aria-selected="false">
+              <img src="./static/images/results/focus_locations/right-lateral/thumb.jpg" alt=""/>
+              <span>Right</span>
+            </button>
+            <button type="button" class="fc-thumb" data-fc-id="diagonal-offcenter" role="tab" aria-selected="false">
+              <img src="./static/images/results/focus_locations/diagonal-offcenter/thumb.jpg" alt=""/>
+              <span>Diagonal</span>
+            </button>
+          </div>
+
+          <figure class="fo-figure">
+            <img src="./static/images/results/focus_locations/focus_profiles_overlay.png"
+                 alt="Relative pressure lineouts for all five focus locations on absolute coordinates"/>
+            <figcaption>
+              Relative |P| lineouts along beam (x), lateral (y), and elevational (z) axes. Each curve is normalized to its own max and plotted in absolute domain coordinates, so the major spikes mark different steered targets (dotted lines = intended foci).
+            </figcaption>
+          </figure>
+        </div>
+
+        <script type="application/json" id="fc-locations-data">
+{
+  "shallow-center": {"label":"Shallow Center","blurb":"Near-field target, closer to the lens / skull entry.","focus_shift_mm":2.04,"focus_volume_overlap_pct":49.2,"focus_peak_abs_Pa":2.76,"fwhm_y_mm":6.0,"fwhm_z_mm":4.0,"panel":"shallow-center/panel.jpg"},
+  "deep-center": {"label":"Deep Center","blurb":"Deep midline target, farther along the beam path.","focus_shift_mm":2.83,"focus_volume_overlap_pct":44.3,"focus_peak_abs_Pa":1.90,"fwhm_y_mm":4.8,"fwhm_z_mm":4.0,"panel":"deep-center/panel.jpg"},
+  "left-lateral": {"label":"Left Lateral","blurb":"Off-midline target toward the left hemisphere.","focus_shift_mm":1.70,"focus_volume_overlap_pct":28.1,"focus_peak_abs_Pa":1.44,"fwhm_y_mm":2.8,"fwhm_z_mm":4.8,"panel":"left-lateral/panel.jpg"},
+  "right-lateral": {"label":"Right Lateral","blurb":"Off-midline target toward the right hemisphere.","focus_shift_mm":1.65,"focus_volume_overlap_pct":32.7,"focus_peak_abs_Pa":1.98,"fwhm_y_mm":4.4,"fwhm_z_mm":3.2,"panel":"right-lateral/panel.jpg"},
+  "diagonal-offcenter": {"label":"Diagonal Off-Center","blurb":"Combined depth + lateral offset — hardest steering case.","focus_shift_mm":2.83,"focus_volume_overlap_pct":52.3,"focus_peak_abs_Pa":1.17,"fwhm_y_mm":6.0,"fwhm_z_mm":4.4,"panel":"diagonal-offcenter/panel.jpg"}
+}
+        </script>
+        <br>
+
+        <h3 class="title is-4">Lens Size Study</h3>
+        <div class="content has-text-justified">
+          <p>
+            Across lens size (20/40/60/100%), AcoustiCraft steers optimized printable geometry to the
+            same CT target. Compare the steered peak fields with the selector, then inspect the overlaid
+            absolute lineouts to see how dominant spikes shift with lens size.
+          </p>
+        </div>
+
+        <div class="lens-size-study"
+             data-lens-size-study
+             data-asset-base="./static/images/results/lens_size/"
+             data-default-id="twentypercent">
+          <div class="ls-layout">
+            <div class="ls-detail">
+              <div class="ls-panel-frame">
+                <img data-ls-panel
+                     src="./static/images/results/lens_size/twentypercent/panel.jpg"
+                     alt="Pressure field for selected lens size"/>
+              </div>
+              <h4 class="ls-label" data-ls-label>20% Lens Size</h4>
+              <p class="ls-blurb" data-ls-blurb>Smallest lens footprint. Typically broadens the focal region (larger FWHM) while keeping usable overlap.</p>
+              <div class="ls-metrics" aria-label="Lens size metrics">
+                <div class="ls-metric">
+                  <span class="ls-metric-value" data-ls-shift>4.44 mm</span>
+                  <span class="ls-metric-label">Focus shift</span>
+                </div>
+                <div class="ls-metric">
+                  <span class="ls-metric-value" data-ls-overlap>89.7%</span>
+                  <span class="ls-metric-label">Volume overlap</span>
+                </div>
+                <div class="ls-metric">
+                  <span class="ls-metric-value" data-ls-fwhm>9.6 / 6.4 mm</span>
+                  <span class="ls-metric-label">FWHM y / z</span>
+                </div>
+                <div class="ls-metric">
+                  <span class="ls-metric-value" data-ls-peak>0.61</span>
+                  <span class="ls-metric-label">Peak |P|</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <p class="fc-map-title" style="margin-top:0;">Lens sizes</p>
+              <div class="ls-thumbs" role="tablist" aria-label="Lens size targets">
+                <button type="button" class="ls-thumb is-active" data-ls-id="twentypercent" role="tab" aria-selected="true">
+                  <img src="./static/images/results/lens_size/twentypercent/thumb.jpg" alt=""/>
+                  <span>20%</span>
+                </button>
+                <button type="button" class="ls-thumb" data-ls-id="fortypercent" role="tab" aria-selected="false">
+                  <img src="./static/images/results/lens_size/fortypercent/thumb.jpg" alt=""/>
+                  <span>40%</span>
+                </button>
+                <button type="button" class="ls-thumb" data-ls-id="sixtypercent" role="tab" aria-selected="false">
+                  <img src="./static/images/results/lens_size/sixtypercent/thumb.jpg" alt=""/>
+                  <span>60%</span>
+                </button>
+                <button type="button" class="ls-thumb" data-ls-id="hundredpercent" role="tab" aria-selected="false">
+                  <img src="./static/images/results/lens_size/hundredpercent/thumb.jpg" alt=""/>
+                  <span>100%</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <script type="application/json" id="lens-size-data">
+{
+  "default_id": "twentypercent",
+  "twentypercent": {"label":"20% Lens Size","blurb":"Smallest lens footprint. Typically broadens the focal region (larger FWHM) while keeping usable overlap.","focus_shift_mm":4.436214602563758,"focus_volume_overlap_pct":89.68577596545934,"focus_peak_abs_Pa":0.6089168787002563,"fwhm_y_mm":9.600000000000001,"fwhm_z_mm":6.4,"panel":"twentypercent/panel.jpg"},
+  "fortypercent": {"label":"40% Lens Size","blurb":"Mid-size lens aperture. Balances overlap and peak strength with improved lateral confinement.","focus_shift_mm":0.5656854249492461,"focus_volume_overlap_pct":45.670424562245145,"focus_peak_abs_Pa":1.9978892803192139,"fwhm_y_mm":4.800000000000001,"fwhm_z_mm":4.0,"panel":"fortypercent/panel.jpg"},
+  "sixtypercent": {"label":"60% Lens Size","blurb":"Intermediate geometry expressed via the 10-transducer run. Improves focus localization while maintaining moderate overlap.","focus_shift_mm":0.9797958971132678,"focus_volume_overlap_pct":26.840969057327897,"focus_peak_abs_Pa":3.0565690994262695,"fwhm_y_mm":3.2,"fwhm_z_mm":2.8000000000000003,"panel":"sixtypercent/panel.jpg"},
+  "hundredpercent": {"label":"100% Lens Size","blurb":"Largest lens aperture. Y/Z FWHM is smallest in this set, at the cost of reduced volume overlap.","focus_shift_mm":0.8944271909999222,"focus_volume_overlap_pct":19.18925401775006,"focus_peak_abs_Pa":3.7603530883789062,"fwhm_y_mm":2.8000000000000003,"fwhm_z_mm":2.4000000000000004,"panel":"hundredpercent/panel.jpg"}
+}
+        </script>
+        <br>
+
+        <h3 class="title is-4">Transducer Grid Study</h3>
+        <div class="content has-text-justified">
+          <p>
+            How does source sampling on the curved transducer face affect intracranial focusing?
+            We sweep a regular <em>N</em>&times;<em>N</em> lattice from 1&times;1 to 10&times;10 (1&ndash;100 elements).
+            Use the <strong>aperture dial</strong> to light up the active lattice, watch beams converge toward the training focus,
+            and inspect the steered |P| field for each resolution.
+          </p>
+        </div>
+
+        <div class="transducer-lattice"
+             data-transducer-lattice
+             data-asset-base="./static/images/results/transducer_grid/">
+
+          <div class="tl-stage">
+            <div class="tl-aperture-wrap">
+              <p class="tl-aperture-title">Curved aperture · YZ source lattice</p>
+              <svg class="tl-aperture-svg" data-tl-svg viewBox="0 0 420 340" role="img"
+                   aria-label="Interactive transducer aperture lattice with converging beams">
+                <defs>
+                  <linearGradient id="tl-sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1a2f38"/>
+                    <stop offset="100%" stop-color="#0a1218"/>
+                  </linearGradient>
+                  <radialGradient id="tl-focus-glow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#3db8ad" stop-opacity="0.9"/>
+                    <stop offset="100%" stop-color="#3db8ad" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect width="420" height="340" fill="url(#tl-sky)" rx="8"/>
+                <path class="tl-aperture-rim" d="M 36 118 Q 210 28 384 118"/>
+                <path class="tl-aperture-arc" d="M 48 112 Q 210 42 372 112"/>
+                <text x="210" y="32" text-anchor="middle" fill="rgba(255,255,255,0.35)"
+                      font-size="10" font-family="Google Sans, Noto Sans, sans-serif">transducer face</text>
+                <g data-tl-ghost></g>
+                <g data-tl-beams></g>
+                <g data-tl-nodes></g>
+                <circle cx="210" cy="298" r="22" fill="url(#tl-focus-glow)" opacity="0.55"/>
+                <circle class="tl-focus-ring" cx="210" cy="298" r="10"/>
+                <circle class="tl-focus-core" cx="210" cy="298" r="3.5"/>
+                <text x="210" y="328" text-anchor="middle" fill="rgba(61,184,173,0.75)"
+                      font-size="9" font-family="Google Sans, Noto Sans, sans-serif">training focus</text>
+              </svg>
+
+              <div class="tl-dial-wrap">
+                <p class="tl-dial-label">Resolution dial · pick N×N sampling</p>
+                <div class="tl-dial" data-tl-dial role="tablist" aria-label="Transducer grid resolution"></div>
+              </div>
+            </div>
+
+            <div class="tl-detail">
+              <div class="tl-panel-frame">
+                <img data-tl-panel
+                     src="./static/images/results/transducer_grid/four/panel.jpg"
+                     alt="Pressure field for selected transducer grid"/>
+              </div>
+              <h4 class="tl-label" data-tl-label>4×4 grid</h4>
+              <p class="tl-blurb" data-tl-blurb>Sixteen sources — overlap falls while lateral FWHM tightens.</p>
+              <span class="tl-source-badge"><span data-tl-count>16</span> active source elements</span>
+              <div class="tl-metrics" aria-label="Transducer grid metrics">
+                <div class="tl-metric">
+                  <span class="tl-metric-value" data-tl-shift>0.57 mm</span>
+                  <span class="tl-metric-label">Focus shift</span>
+                </div>
+                <div class="tl-metric">
+                  <span class="tl-metric-value" data-tl-overlap>28.6%</span>
+                  <span class="tl-metric-label">Volume overlap</span>
+                </div>
+                <div class="tl-metric">
+                  <span class="tl-metric-value" data-tl-fwhm>3.2 / 3.2 mm</span>
+                  <span class="tl-metric-label">FWHM y / z</span>
+                </div>
+                <div class="tl-metric">
+                  <span class="tl-metric-value" data-tl-peak>2.00</span>
+                  <span class="tl-metric-label">Peak |P|</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <figure class="fo-figure">
+            <img src="./static/images/results/transducer_grid/resolution_trajectory.png"
+                 alt="Focus metrics versus transducer grid resolution"/>
+            <figcaption>
+              Focus quality vs. lattice resolution: volume overlap decreases as sampling densifies, while shift tightens and peak |P| rises past 4×4.
+            </figcaption>
+          </figure>
+        </div>
+        <br>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+    </div>
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This website is licensed under a <a rel="license"
+                                                href="https://www.google.com">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+          <p>
+            This websites utilizes source code from <a
+              href="https://www.google.com">here</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
