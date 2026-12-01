@@ -828,6 +828,128 @@
   </div>
 </section>
 
+<section class="section" id="physical">
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3">Physical experiments</h2>
+    <p class="px-lede">
+      Simulation only tells us what the lens should do. To check it, we 3D-printed a
+      design and measured the vibration it produces on its far face with a scanning
+      laser Doppler vibrometer (LDV). The result is a map of surface velocity that can
+      be set directly beside the simulated field for the same design.
+    </p>
+
+    <div class="px-beat">
+      <h3 class="title is-5 px-beat-title">Fabrication and excitation</h3>
+      <p class="px-beat-note">
+        The lens was printed on a Bambu&nbsp;Lab X1E with a 0.4&nbsp;mm nozzle. To
+        maximize structural density we used a 100% rectilinear infill, a layer height
+        of 0.2&nbsp;mm and a line width of 0.5&nbsp;mm. Acoustic excitation came from a
+        single-crystal transducer with a 200&nbsp;kHz center frequency, driven by an
+        Ultratex Compact Pulser. The transducer is clamped to the lens with a layer of
+        ultrasound gel between them.
+      </p>
+      <dl class="px-specs">
+        <div><dt>Printer</dt><dd>Bambu&nbsp;Lab X1E</dd></div>
+        <div><dt>Nozzle</dt><dd>0.4&nbsp;mm</dd></div>
+        <div><dt>Infill</dt><dd>100% rectilinear</dd></div>
+        <div><dt>Layer height</dt><dd>0.2&nbsp;mm</dd></div>
+        <div><dt>Line width</dt><dd>0.5&nbsp;mm</dd></div>
+        <div><dt>Transducer</dt><dd>single crystal, 200&nbsp;kHz</dd></div>
+        <div><dt>Pulser voltage</dt><dd>350&nbsp;V</dd></div>
+        <div><dt>Pulse duration</dt><dd>484&nbsp;ns</dd></div>
+        <div><dt>Repetition rate</dt><dd>400&nbsp;Hz</dd></div>
+        <div><dt>Coupling</dt><dd>ultrasound gel, clamped</dd></div>
+      </dl>
+    </div>
+
+    <div class="px-beat">
+      <h3 class="title is-5 px-beat-title">Measurement setup</h3>
+      <p class="px-beat-note">
+        Surface velocity was measured with a Polytec PSV-500-HV scanning laser Doppler
+        vibrometer. Each measurement point was sampled at 6.25&nbsp;MHz with a
+        time-domain averaging factor of 50 to improve the signal-to-noise ratio. The
+        reported quantity is the root-mean-square (RMS) velocity across the frequency
+        band, in decibels relative to 1&nbsp;m/s.
+      </p>
+      <figure class="px-figure px-schematic">
+        <img src="./static/images/physical/setup_schematic.jpg"
+             alt="Measurement chain: excitation drives a transducer coupled to the test sample; a scanning LDV samples a grid on the rear face, with a trigger and reference line to the LDV controller and PC"
+             loading="lazy">
+        <figcaption>
+          Measurement chain. The excitation drives the transducer (&Oslash;&nbsp;85&nbsp;mm)
+          coupled to the test sample (&le;&nbsp;85&nbsp;mm); the scanning LDV head steers
+          its beam over a grid of points on the rear face, and a trigger/reference line ties
+          excitation to acquisition at the LDV controller and PC.
+        </figcaption>
+      </figure>
+      <div class="px-gallery">
+        <figure class="px-figure">
+          <img src="./static/images/physical/lens_clamped.jpg"
+               alt="The green printed lens clamped against the transducer on an optical table" loading="lazy">
+          <figcaption>Printed lens clamped to the transducer.</figcaption>
+        </figure>
+        <figure class="px-figure">
+          <img src="./static/images/physical/top_view.jpg"
+               alt="Top-down view of the printed lens against the black transducer housing" loading="lazy">
+          <figcaption>Top view of the lens&ndash;transducer stack.</figcaption>
+        </figure>
+        <figure class="px-figure">
+          <img src="./static/images/physical/bench_overview.jpg"
+               alt="Printed lens on the optical table with the Compact Pulser in the foreground" loading="lazy">
+          <figcaption>Lens on the optical table with the Compact Pulser.</figcaption>
+        </figure>
+        <figure class="px-figure">
+          <img src="./static/images/physical/ldv_head.jpg"
+               alt="Polytec PSV-500 scanning head aimed at the lens on the optical table" loading="lazy">
+          <figcaption>Scanning LDV head aimed at the lens.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="px-beat">
+      <h3 class="title is-5 px-beat-title">Measured response</h3>
+      <p class="px-beat-note">
+        The scan shows where the printed lens vibrates most when excited. The
+        high-velocity regions (red) trace the strokes of an &ldquo;M&rdquo; on the
+        measured face, with low velocity (blue) in the surrounding area. The scan below is
+        overlaid on a photograph of the lens.
+      </p>
+      <figure class="px-figure px-result">
+        <img src="./static/images/physical/ldv_result.jpg"
+             alt="LDV scan of the printed lens: RMS surface velocity forms the letter M, overlaid on a photo of the lens"
+             loading="lazy">
+        <figcaption>
+          Scanning-LDV RMS velocity on the printed lens (band 0.0025&ndash;2.5&nbsp;MHz; color
+          scale from about &minus;65 to &minus;45&nbsp;dB re 1&nbsp;m/s).
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="px-beat">
+      <h3 class="title is-5 px-beat-title">Simulation for the same design</h3>
+      <p class="px-beat-note">
+        For comparison, the simulated normalized squared normal velocity on the same face
+        (viewed from below), next to the target &ldquo;M&rdquo;. In the simulation, the
+        cyan outline marks the target letter.
+      </p>
+      <figure class="px-figure px-sim">
+        <img src="./static/images/physical/sim_vs_target.jpg"
+             alt="Target M, simulated normalized squared normal velocity, and the same in decibels"
+             loading="lazy">
+        <figcaption>
+          Target (left), simulated |v<sub>z</sub>|&sup2; normalized (center) and in dB (right)
+          for design cubeA_k300.
+        </figcaption>
+      </figure>
+      <ul class="px-stats">
+        <li><strong>0.878</strong><span>IoU with target</span></li>
+        <li><strong>0.730</strong><span>correlation with target</span></li>
+        <li><strong>79.81</strong><span>contrast, inside vs. outside</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <section class="section" id="BibTeX">
   <div class="container is-max-desktop content">
     <h2 class="title">BibTeX</h2>
