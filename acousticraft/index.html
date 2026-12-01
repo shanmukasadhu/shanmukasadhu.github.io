@@ -40,11 +40,15 @@
         <div class="column has-text-centered">
           <h1 class="title is-1 publication-title">AcoustiCraft: Printable Acoustic Geometry Synthesis through Physics-Informed Neural Design</h1>
           <div class="is-size-5 publication-authors">
-            <span class="author-block"><a href="https://www.cs.umd.edu/~ssadhu1/">Shanmuka Sadhu</a>,</span>
-            <span class="author-block"><a href="https://harshvardhan-takawale.github.io/">Harshvardhan Takawale</a>,</span>
-            <span class="author-block"><a href="https://scholar.google.com.eg/citations?user=sPE7Q08AAAAJ&amp;hl=en">Yehia Zakaria</a>,</span>
-            <span class="author-block"><a href="https://ahmed-allam.com/">Ahmed Allam</a>,</span>
-            <span class="author-block"><a href="https://www.cs.umd.edu/~nirupam/">Nirupam Roy</a></span>
+            <span class="author-block"><a href="https://www.cs.umd.edu/~ssadhu1/">Shanmuka Sadhu</a><sup>1</sup>,</span>
+            <span class="author-block"><a href="https://harshvardhan-takawale.github.io/">Harshvardhan C. Takawale</a><sup>1</sup>,</span>
+            <span class="author-block"><a href="https://scholar.google.com.eg/citations?user=sPE7Q08AAAAJ&amp;hl=en">Yehia Zakaria</a><sup>2</sup>,</span>
+            <span class="author-block"><a href="https://ahmed-allam.com/">Ahmed Allam</a><sup>2</sup>,</span>
+            <span class="author-block"><a href="https://www.cs.umd.edu/~nirupam/">Nirupam Roy</a><sup>1</sup></span>
+          </div>
+          <div class="is-size-6 publication-authors">
+            <span class="author-block"><sup>1</sup>Department of Computer Science, University of Maryland, College Park</span><br>
+            <span class="author-block"><sup>2</sup>Department of Mechanical and Materials Engineering, University of Cincinnati</span>
           </div>
 
           <div class="column has-text-centered">
@@ -819,54 +823,6 @@
         metrics stored for the as-designed, thresholded, supported and largest-body
         variants agree to machine precision, without exception.
       </p>
-    </div>
-
-    
-
-    <div class="pf-beat">
-      <h3 class="title is-5 pf-beat-title">Round trip through a real printer</h3>
-      <p class="pf-beat-note">
-        The lens was exported to STL, sliced for an Ultimaker&nbsp;S8 with support
-        generation switched <em>off</em>, and the resulting G&#8209;code toolpath was
-        rasterised back onto the simulation grid. Red marks designed material the
-        toolpath never reaches.
-      </p>
-      <div class="pf-trio">
-        <figure class="pf-card">
-          <img src="./static/images/printability/roundtrip/designed.jpg"
-               alt="Designed lens cross-section" loading="lazy">
-          <figcaption>
-            <span class="pf-card-title">Designed</span>
-            <span class="pf-card-sub"><span data-pf="roundtrip.designed_voxels">1,080,142</span> voxels</span>
-          </figcaption>
-        </figure>
-        <figure class="pf-card">
-          <img src="./static/images/printability/roundtrip/printed.jpg"
-               alt="Material actually deposited by the sliced toolpath" loading="lazy">
-          <figcaption>
-            <span class="pf-card-title">Deposited</span>
-            <span class="pf-card-sub"><span data-pf="roundtrip.covered_voxels">1,077,004</span> voxels</span>
-          </figcaption>
-        </figure>
-        <figure class="pf-card is-ours">
-          <img src="./static/images/printability/roundtrip/missed.jpg"
-               alt="Difference between designed and deposited material" loading="lazy">
-          <figcaption>
-            <span class="pf-card-title">Agreement</span>
-            <span class="pf-stat is-good" data-pf="roundtrip.coverage_pct">99.71</span>
-            <span class="pf-stat-unit">% of design reached</span>
-            <span class="pf-card-sub"><span data-pf="roundtrip.missed_voxels">3,138</span> voxels missed</span>
-          </figcaption>
-        </figure>
-      </div>
-      <ul class="pf-specs">
-        <li><span>Printer</span><strong>Ultimaker&nbsp;S8</strong></li>
-        <li><span>Layer height</span><strong data-pf="roundtrip.layer_height_mm">0.2</strong></li>
-        <li><span>Support material</span><strong>none</strong></li>
-        <li><span>Voxel pitch</span><strong data-pf="roundtrip.voxel_mm">0.4</strong></li>
-        <li><span>Mesh</span><strong data-pf="roundtrip.triangles">4,914,600</strong></li>
-        <li><span>Filament</span><strong data-pf="roundtrip.mass_g">130.8</strong></li>
-      </ul>
     </div>
 
   </div>
