@@ -420,3 +420,140 @@ body {
   .dp-terms { grid-template-columns: 1fr; }
   .dp-gallery.is-two { grid-template-columns: 1fr; }
 }
+
+/* Hero pipeline figure. */
+.dp-hero {
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 0.5rem 0.25rem;
+  border: 1px solid var(--dp-line);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #fbfdfd 0%, #f2f7f8 100%);
+}
+
+.dp-hero-scroll {
+  overflow-x: auto;
+}
+
+.dp-hero-svg {
+  display: block;
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+  font-family: 'Google Sans', 'Noto Sans', sans-serif;
+}
+
+.dp-h-box { fill: #fff; stroke: var(--dp-line); stroke-width: 1.2; }
+.dp-h-box.is-loss { stroke: rgba(201, 138, 46, 0.55); }
+.dp-h-loop { fill: rgba(61, 184, 173, 0.08); stroke: rgba(31, 122, 114, 0.45); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.dp-h-chip { fill: #fff; stroke: var(--dp-line); stroke-width: 1; }
+.dp-h-step { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; fill: var(--dp-teal); }
+.dp-h-title { font-size: 13px; font-weight: 700; fill: var(--dp-ink); }
+.dp-h-cap { font-size: 11px; fill: var(--dp-muted); }
+.dp-h-tiny { font-size: 10px; fill: var(--dp-muted); }
+.dp-h-big { font-family: 'Castoro', Georgia, serif; font-size: 30px; fill: var(--dp-amber); }
+.dp-h-rail { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; }
+.dp-h-fwd-text { fill: var(--dp-teal); }
+.dp-h-bwd-text { fill: var(--dp-amber); }
+.dp-h-code { fill: #12161a; }
+.dp-h-mono { font-family: Menlo, Consolas, monospace; font-size: 9.5px; fill: #9fe3da; white-space: pre; }
+.dp-h-axis { fill: none; stroke: #9aaab1; stroke-width: 1; }
+.dp-h-profile { fill: rgba(61, 184, 173, 0.15); stroke: var(--dp-teal); stroke-width: 2; stroke-linejoin: round; }
+.dp-h-profile.is-tri { fill: rgba(201, 138, 46, 0.15); stroke: var(--dp-amber); }
+.dp-h-bead { fill: #e8862e; }
+.dp-h-bead.is-below { fill: #f2b97a; }
+.dp-h-dim { fill: none; stroke: var(--dp-ink); stroke-width: 1; }
+.dp-h-shell { fill: #f2b97a; }
+.dp-h-core { fill: #d9542b; }
+.dp-h-spring { fill: none; stroke: var(--dp-teal); stroke-width: 1.8; stroke-linejoin: round; }
+.dp-h-cycle { fill: none; stroke: var(--dp-teal); stroke-width: 1.6; }
+.dp-h-fwd { fill: none; stroke: var(--dp-teal); stroke-width: 2.2; }
+.dp-h-fwd-fill { fill: var(--dp-teal); }
+.dp-h-bwd { fill: none; stroke: var(--dp-amber); stroke-width: 2.2; stroke-dasharray: 7 5; }
+.dp-h-bwd-fill { fill: var(--dp-amber); }
+.dp-h-bwd-dot { fill: var(--dp-amber); }
+
+/* Flow-optimization clips. */
+.dp-gallery.is-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dp-figure video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 980 / 710;
+  background: #e9ecec;
+}
+
+.dp-sag {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 560px;
+  margin: 1rem 0 0.5rem;
+  border: 1px solid var(--dp-line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.dp-sag > div {
+  padding: 0.6rem 0.85rem;
+  border-left: 1px solid var(--dp-line);
+}
+
+.dp-sag > div:first-child { border-left: 0; }
+
+.dp-sag span {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--dp-muted);
+}
+
+.dp-sag strong {
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+  color: var(--dp-ink);
+}
+
+.dp-sag .is-best strong { color: var(--dp-teal); }
+
+.dp-sag p {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0.45rem 0.85rem;
+  border-top: 1px solid var(--dp-line);
+  font-size: 0.78rem;
+  color: var(--dp-muted);
+}
+
+/* Embedded slides. */
+.dp-slides {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9.4;
+  border: 1px solid var(--dp-line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--dp-panel);
+}
+
+.dp-slides iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (max-width: 800px) {
+  .dp-gallery.is-three { grid-template-columns: 1fr; }
+}
+
+/* Bulma's hero is a flex column; let the figure shrink so it scrolls inside itself. */
+.teaser .container,
+.teaser .hero-body,
+.dp-hero {
+  min-width: 0;
+  max-width: 100%;
+}

@@ -64,12 +64,13 @@
                 </a>
               </span>
               <span class="link-block">
-                <a href="../index.html"
-                   class="external-link button is-normal is-rounded is-dark">
+                <a href="https://docs.google.com/presentation/d/1B590OAR1PuN8qgKzVUhCnVxRWGEcVc1UjdmXfi1fwc0/edit?usp=sharing"
+                   class="external-link button is-normal is-rounded is-dark"
+                   target="_blank" rel="noopener noreferrer">
                   <span class="icon">
-                      <i class="fas fa-home"></i>
+                      <i class="fas fa-chalkboard"></i>
                   </span>
-                  <span>Home</span>
+                  <span>Slides</span>
                 </a>
               </span>
             </div>
@@ -83,10 +84,111 @@
 <section class="hero teaser">
   <div class="container is-max-desktop">
     <div class="hero-body">
-      <figure class="dp-figure">
-        <img src="./static/images/overview.png"
-             alt="Pipeline: G-code input, a one-time setup stage, a time-step loop of thermal and mechanics solves, and a loss objective whose gradient with respect to the print settings is returned"
-             width="1015" height="468" loading="eager">
+      <figure class="dp-hero">
+        <div class="dp-hero-scroll">
+        <svg class="dp-hero-svg" viewBox="0 0 1000 350" role="img"
+             aria-labelledby="dp-hero-title dp-hero-desc">
+          <title id="dp-hero-title">The differentiable printer pipeline</title>
+          <desc id="dp-hero-desc">G-code and print settings pass forward through the firmware planner, the extrusion model and a time-step loop of thermal and mechanics solves to a simulated printed part and a loss. The gradient of the loss with respect to the print settings flows back through every stage by implicit differentiation.</desc>
+          <defs>
+            <marker id="dp-head-fwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" class="dp-h-fwd-fill"/>
+            </marker>
+            <marker id="dp-head-bwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" class="dp-h-bwd-fill"/>
+            </marker>
+            <clipPath id="dp-part-clip"><rect x="688" y="92" width="144" height="108" rx="6"/></clipPath>
+          </defs>
+
+          <!-- rail labels -->
+          <text class="dp-h-rail dp-h-fwd-text" x="16" y="30">FORWARD &middot; simulate the print</text>
+          <text class="dp-h-rail dp-h-bwd-text" x="16" y="338">BACKWARD &middot; &#8706;L/&#8706;&#952; through every solve by implicit differentiation</text>
+
+          <!-- 1. G-code -->
+          <text class="dp-h-step" x="16" y="56">01 &middot; INPUT</text>
+          <rect class="dp-h-box" x="16" y="66" width="128" height="180" rx="10"/>
+          <text class="dp-h-title" x="30" y="92">G-code + &#952;</text>
+          <rect class="dp-h-code" x="28" y="104" width="104" height="70" rx="5"/>
+          <text class="dp-h-mono" x="36" y="122">G1 X42.0 Y18.5</text>
+          <text class="dp-h-mono" x="36" y="138">   E0.84 F1800</text>
+          <text class="dp-h-mono" x="36" y="154">G1 X58.2 Y18.5</text>
+          <text class="dp-h-mono" x="36" y="170">   E1.62 F1800</text>
+          <text class="dp-h-cap" x="30" y="200">&#952;: flow, speed,</text>
+          <text class="dp-h-cap" x="30" y="216">per-node offsets</text>
+
+          <!-- 2. Firmware planner -->
+          <text class="dp-h-step" x="164" y="56">02 &middot; SETUP</text>
+          <rect class="dp-h-box" x="164" y="66" width="128" height="180" rx="10"/>
+          <text class="dp-h-title" x="178" y="92">Firmware planner</text>
+          <path class="dp-h-axis" d="M180 176 L278 176 M180 176 L180 112"/>
+          <path class="dp-h-profile" d="M182 174 L206 128 L250 128 L274 174"/>
+          <path class="dp-h-profile is-tri" d="M182 174 L200 146 L218 174"/>
+          <text class="dp-h-tiny" x="260" y="190">t</text>
+          <text class="dp-h-tiny" x="170" y="118">v</text>
+          <text class="dp-h-cap" x="178" y="216">speed, acceleration,</text>
+          <text class="dp-h-cap" x="178" y="232">lookahead</text>
+
+          <!-- 3. Extrusion -->
+          <rect class="dp-h-box" x="312" y="66" width="128" height="180" rx="10"/>
+          <text class="dp-h-title" x="326" y="92">Extrusion + bead</text>
+          <rect class="dp-h-bead" x="336" y="130" width="80" height="30" rx="15"/>
+          <rect class="dp-h-bead is-below" x="336" y="162" width="80" height="22" rx="11"/>
+          <path class="dp-h-dim" d="M336 120 L416 120"/>
+          <path class="dp-h-dim" d="M336 115 L336 125 M416 115 L416 125"/>
+          <text class="dp-h-tiny" x="372" y="113">w</text>
+          <text class="dp-h-cap" x="326" y="216">Bowden lag sets</text>
+          <text class="dp-h-cap" x="326" y="232">bead width</text>
+
+          <!-- 4. Time-step loop -->
+          <text class="dp-h-step" x="460" y="56">03 &middot; TIME-STEP LOOP</text>
+          <rect class="dp-h-loop" x="460" y="66" width="200" height="180" rx="10"/>
+          <rect class="dp-h-chip" x="476" y="84" width="168" height="54" rx="8"/>
+          <circle class="dp-h-shell" cx="500" cy="111" r="14"/>
+          <circle class="dp-h-core" cx="500" cy="111" r="7"/>
+          <text class="dp-h-title" x="522" y="107">Thermal solve</text>
+          <text class="dp-h-cap" x="522" y="124">core + shell per node</text>
+          <rect class="dp-h-chip" x="476" y="174" width="168" height="54" rx="8"/>
+          <path class="dp-h-spring" d="M488 201 l4 -7 l6 14 l6 -14 l6 14 l4 -7"/>
+          <text class="dp-h-title" x="522" y="197">Mechanics solve</text>
+          <text class="dp-h-cap" x="522" y="214">energy minimization</text>
+          <path class="dp-h-cycle" d="M612 140 C624 150 624 162 612 172" marker-end="url(#dp-head-fwd)"/>
+          <path class="dp-h-cycle" d="M508 172 C496 162 496 150 508 140" marker-end="url(#dp-head-fwd)"/>
+          <text class="dp-h-tiny" x="530" y="160">every substep</text>
+
+          <!-- 5. Printed part -->
+          <text class="dp-h-step" x="680" y="56">04 &middot; OUTPUT</text>
+          <rect class="dp-h-box" x="680" y="66" width="160" height="180" rx="10"/>
+          <text class="dp-h-title" x="694" y="86">Simulated part</text>
+          <image href="./static/images/printed_part.jpg" x="688" y="92" width="144" height="108"
+                 preserveAspectRatio="xMidYMid slice" clip-path="url(#dp-part-clip)"/>
+          <text class="dp-h-cap" x="694" y="220">shape, temperature,</text>
+          <text class="dp-h-cap" x="694" y="236">sag of every bead</text>
+
+          <!-- 6. Loss -->
+          <text class="dp-h-step" x="860" y="56">05 &middot; LOSS</text>
+          <rect class="dp-h-box is-loss" x="860" y="66" width="124" height="180" rx="10"/>
+          <text class="dp-h-title" x="874" y="92">Compare to</text>
+          <text class="dp-h-title" x="874" y="108">the design</text>
+          <text class="dp-h-big" x="922" y="168" text-anchor="middle">&#8706;L/&#8706;&#952;</text>
+          <text class="dp-h-cap" x="874" y="216">one gradient for</text>
+          <text class="dp-h-cap" x="874" y="232">every variable</text>
+
+          <!-- forward arrows -->
+          <path class="dp-h-fwd" d="M144 156 L162 156" marker-end="url(#dp-head-fwd)"/>
+          <path class="dp-h-fwd" d="M292 156 L310 156" marker-end="url(#dp-head-fwd)"/>
+          <path class="dp-h-fwd" d="M440 156 L458 156" marker-end="url(#dp-head-fwd)"/>
+          <path class="dp-h-fwd" d="M660 156 L678 156" marker-end="url(#dp-head-fwd)"/>
+          <path class="dp-h-fwd" d="M840 156 L858 156" marker-end="url(#dp-head-fwd)"/>
+
+          <!-- backward rail -->
+          <path class="dp-h-bwd" d="M922 248 L922 296 L80 296 L80 250" marker-end="url(#dp-head-bwd)"/>
+          <circle class="dp-h-bwd-dot" cx="228" cy="296" r="3.5"/>
+          <circle class="dp-h-bwd-dot" cx="376" cy="296" r="3.5"/>
+          <circle class="dp-h-bwd-dot" cx="560" cy="296" r="3.5"/>
+          <circle class="dp-h-bwd-dot" cx="760" cy="296" r="3.5"/>
+          <text class="dp-h-tiny dp-h-bwd-text" x="560" y="316" text-anchor="middle">one adjoint linear solve per forward solve</text>
+        </svg>
+        </div>
       </figure>
       <h2 class="subtitle has-text-centered">
         A differentiable model of a fused filament fabrication printer, from the G-code
@@ -642,6 +744,61 @@
       </figcaption>
     </figure>
 
+    <h3 class="title is-4 dp-subhead">Optimizing flow for support-free overhangs</h3>
+    <div class="content has-text-justified">
+      <p>
+        The gradient can also tune the extrusion flow itself. Here the part has an overhang
+        printed with no supports, and the objective is to keep each bead where it was laid
+        instead of letting it sag before it cools. Each clip shows the full simulated print:
+        the scene, a nozzle close-up, a thermal camera, and a plot of the maximum sag and
+        the mean bead temperature over time. Over twelve iterations, the lowest bead goes
+        from 0.59&nbsp;mm below where it was laid to 0.08&nbsp;mm at iteration&nbsp;6 and
+        0.00&nbsp;mm at iteration&nbsp;12.
+      </p>
+    </div>
+    <div class="dp-sag">
+      <div><span>Iteration 1</span><strong>0.59&nbsp;mm</strong></div>
+      <div><span>Iteration 6</span><strong>0.08&nbsp;mm</strong></div>
+      <div class="is-best"><span>Iteration 12</span><strong>0.00&nbsp;mm</strong></div>
+      <p>Lowest bead, distance below where it was laid</p>
+    </div>
+    <p class="dp-minor">Full print</p>
+    <div class="dp-gallery is-three">
+      <figure class="dp-figure">
+        <video src="./static/videos/flow_full_iter01.mp4" poster="./static/videos/flow_full_iter01.jpg"
+               autoplay muted loop playsinline preload="metadata" aria-label="Simulated print at flow-optimization iteration 1"></video>
+        <figcaption><span class="dp-tag is-sim">Iteration 1</span>lowest bead <strong>0.59&nbsp;mm</strong> below where it was laid</figcaption>
+      </figure>
+      <figure class="dp-figure">
+        <video src="./static/videos/flow_full_iter06.mp4" poster="./static/videos/flow_full_iter06.jpg"
+               autoplay muted loop playsinline preload="metadata" aria-label="Simulated print at flow-optimization iteration 6"></video>
+        <figcaption><span class="dp-tag is-sim">Iteration 6</span>lowest bead <strong>0.08&nbsp;mm</strong> below where it was laid</figcaption>
+      </figure>
+      <figure class="dp-figure">
+        <video src="./static/videos/flow_full_iter12.mp4" poster="./static/videos/flow_full_iter12.jpg"
+               autoplay muted loop playsinline preload="metadata" aria-label="Simulated print at flow-optimization iteration 12"></video>
+        <figcaption><span class="dp-tag is-sim">Iteration 12</span>lowest bead <strong>0.00&nbsp;mm</strong> below where it was laid</figcaption>
+      </figure>
+    </div>
+    <p class="dp-minor">Close-up of the overhang</p>
+    <div class="dp-gallery is-three">
+      <figure class="dp-figure">
+        <video src="./static/videos/flow_close_iter01.mp4" poster="./static/videos/flow_close_iter01.jpg"
+               autoplay muted loop playsinline preload="metadata" aria-label="Close-up of the overhang at iteration 1"></video>
+        <figcaption><span class="dp-tag is-sim">Iteration 1</span>lowest bead <strong>0.59&nbsp;mm</strong> below where it was laid</figcaption>
+      </figure>
+      <figure class="dp-figure">
+        <video src="./static/videos/flow_close_iter06.mp4" poster="./static/videos/flow_close_iter06.jpg"
+               autoplay muted loop playsinline preload="metadata" aria-label="Close-up of the overhang at iteration 6"></video>
+        <figcaption><span class="dp-tag is-sim">Iteration 6</span>lowest bead <strong>0.08&nbsp;mm</strong> below where it was laid</figcaption>
+      </figure>
+      <figure class="dp-figure">
+        <video src="./static/videos/flow_close_iter12.mp4" poster="./static/videos/flow_close_iter12.jpg"
+               autoplay muted loop playsinline preload="metadata" aria-label="Close-up of the overhang at iteration 12"></video>
+        <figcaption><span class="dp-tag is-sim">Iteration 12</span>lowest bead <strong>0.00&nbsp;mm</strong> below where it was laid</figcaption>
+      </figure>
+    </div>
+
     <h3 class="title is-4 dp-subhead">Next steps</h3>
     <div class="content has-text-justified">
       <p>
@@ -649,6 +806,23 @@
         does not yet have are baselines from other methods to compare against and metrics
         that quantify the results; these are the next steps for the project.
       </p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="slides">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Presentation</h2>
+    <div class="content has-text-justified">
+      <p>
+        The slides from the project presentation.
+        <a href="https://docs.google.com/presentation/d/1B590OAR1PuN8qgKzVUhCnVxRWGEcVc1UjdmXfi1fwc0/edit?usp=sharing"
+           target="_blank" rel="noopener noreferrer">Open them in Google Slides</a>.
+      </p>
+    </div>
+    <div class="dp-slides">
+      <iframe src="https://docs.google.com/presentation/d/1B590OAR1PuN8qgKzVUhCnVxRWGEcVc1UjdmXfi1fwc0/embed?start=false&amp;loop=false"
+              title="Project presentation slides" loading="lazy" allowfullscreen></iframe>
     </div>
   </div>
 </section>
