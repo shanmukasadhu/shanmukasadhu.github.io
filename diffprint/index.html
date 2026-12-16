@@ -13,7 +13,7 @@
 
   <link rel="stylesheet" href="./static/css/bulma.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="stylesheet" href="./static/css/index.css?v=3">
   <script>
     window.MathJax = {
       tex: {
@@ -86,108 +86,81 @@
     <div class="hero-body">
       <figure class="dp-hero">
         <div class="dp-hero-scroll">
-        <svg class="dp-hero-svg" viewBox="0 0 1000 350" role="img"
-             aria-labelledby="dp-hero-title dp-hero-desc">
+        <svg class="dp-hero-svg" viewBox="0 0 1000 340" role="img" aria-labelledby="dp-hero-title dp-hero-desc" font-family="'Google Sans','Noto Sans',Helvetica,Arial,sans-serif">
           <title id="dp-hero-title">The differentiable printer pipeline</title>
           <desc id="dp-hero-desc">G-code and print settings pass forward through the firmware planner, the extrusion model and a time-step loop of thermal and mechanics solves to a simulated printed part and a loss. The gradient of the loss with respect to the print settings flows back through every stage by implicit differentiation.</desc>
           <defs>
-            <marker id="dp-head-fwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0,0 L10,5 L0,10 z" class="dp-h-fwd-fill"/>
-            </marker>
-            <marker id="dp-head-bwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0,0 L10,5 L0,10 z" class="dp-h-bwd-fill"/>
-            </marker>
-            <clipPath id="dp-part-clip"><rect x="688" y="92" width="144" height="108" rx="6"/></clipPath>
-          </defs>
-
-          <!-- rail labels -->
-          <text class="dp-h-rail dp-h-fwd-text" x="16" y="30">FORWARD &middot; simulate the print</text>
-          <text class="dp-h-rail dp-h-bwd-text" x="16" y="338">BACKWARD &middot; &#8706;L/&#8706;&#952; through every solve by implicit differentiation</text>
-
-          <!-- 1. G-code -->
-          <text class="dp-h-step" x="16" y="56">01 &middot; INPUT</text>
-          <rect class="dp-h-box" x="16" y="66" width="128" height="180" rx="10"/>
-          <text class="dp-h-title" x="30" y="92">G-code + &#952;</text>
-          <rect class="dp-h-code" x="28" y="104" width="104" height="70" rx="5"/>
-          <text class="dp-h-mono" x="36" y="122">G1 X42.0 Y18.5</text>
-          <text class="dp-h-mono" x="36" y="138">   E0.84 F1800</text>
-          <text class="dp-h-mono" x="36" y="154">G1 X58.2 Y18.5</text>
-          <text class="dp-h-mono" x="36" y="170">   E1.62 F1800</text>
-          <text class="dp-h-cap" x="30" y="200">&#952;: flow, speed,</text>
-          <text class="dp-h-cap" x="30" y="216">per-node offsets</text>
-
-          <!-- 2. Firmware planner -->
-          <text class="dp-h-step" x="164" y="56">02 &middot; SETUP</text>
-          <rect class="dp-h-box" x="164" y="66" width="128" height="180" rx="10"/>
-          <text class="dp-h-title" x="178" y="92">Firmware planner</text>
-          <path class="dp-h-axis" d="M180 176 L278 176 M180 176 L180 112"/>
-          <path class="dp-h-profile" d="M182 174 L206 128 L250 128 L274 174"/>
-          <path class="dp-h-profile is-tri" d="M182 174 L200 146 L218 174"/>
-          <text class="dp-h-tiny" x="260" y="190">t</text>
-          <text class="dp-h-tiny" x="170" y="118">v</text>
-          <text class="dp-h-cap" x="178" y="216">speed, acceleration,</text>
-          <text class="dp-h-cap" x="178" y="232">lookahead</text>
-
-          <!-- 3. Extrusion -->
-          <rect class="dp-h-box" x="312" y="66" width="128" height="180" rx="10"/>
-          <text class="dp-h-title" x="326" y="92">Extrusion + bead</text>
-          <rect class="dp-h-bead" x="336" y="130" width="80" height="30" rx="15"/>
-          <rect class="dp-h-bead is-below" x="336" y="162" width="80" height="22" rx="11"/>
-          <path class="dp-h-dim" d="M336 120 L416 120"/>
-          <path class="dp-h-dim" d="M336 115 L336 125 M416 115 L416 125"/>
-          <text class="dp-h-tiny" x="372" y="113">w</text>
-          <text class="dp-h-cap" x="326" y="216">Bowden lag sets</text>
-          <text class="dp-h-cap" x="326" y="232">bead width</text>
-
-          <!-- 4. Time-step loop -->
-          <text class="dp-h-step" x="460" y="56">03 &middot; TIME-STEP LOOP</text>
-          <rect class="dp-h-loop" x="460" y="66" width="200" height="180" rx="10"/>
-          <rect class="dp-h-chip" x="476" y="84" width="168" height="54" rx="8"/>
-          <circle class="dp-h-shell" cx="500" cy="111" r="14"/>
-          <circle class="dp-h-core" cx="500" cy="111" r="7"/>
-          <text class="dp-h-title" x="522" y="107">Thermal solve</text>
-          <text class="dp-h-cap" x="522" y="124">core + shell per node</text>
-          <rect class="dp-h-chip" x="476" y="174" width="168" height="54" rx="8"/>
-          <path class="dp-h-spring" d="M488 201 l4 -7 l6 14 l6 -14 l6 14 l4 -7"/>
-          <text class="dp-h-title" x="522" y="197">Mechanics solve</text>
-          <text class="dp-h-cap" x="522" y="214">energy minimization</text>
-          <path class="dp-h-cycle" d="M612 140 C624 150 624 162 612 172" marker-end="url(#dp-head-fwd)"/>
-          <path class="dp-h-cycle" d="M508 172 C496 162 496 150 508 140" marker-end="url(#dp-head-fwd)"/>
-          <text class="dp-h-tiny" x="530" y="160">every substep</text>
-
-          <!-- 5. Printed part -->
-          <text class="dp-h-step" x="680" y="56">04 &middot; OUTPUT</text>
-          <rect class="dp-h-box" x="680" y="66" width="160" height="180" rx="10"/>
-          <text class="dp-h-title" x="694" y="86">Simulated part</text>
-          <image href="./static/images/printed_part.jpg" x="688" y="92" width="144" height="108"
-                 preserveAspectRatio="xMidYMid slice" clip-path="url(#dp-part-clip)"/>
-          <text class="dp-h-cap" x="694" y="220">shape, temperature,</text>
-          <text class="dp-h-cap" x="694" y="236">sag of every bead</text>
-
-          <!-- 6. Loss -->
-          <text class="dp-h-step" x="860" y="56">05 &middot; LOSS</text>
-          <rect class="dp-h-box is-loss" x="860" y="66" width="124" height="180" rx="10"/>
-          <text class="dp-h-title" x="874" y="92">Compare to</text>
-          <text class="dp-h-title" x="874" y="108">the design</text>
-          <text class="dp-h-big" x="922" y="168" text-anchor="middle">&#8706;L/&#8706;&#952;</text>
-          <text class="dp-h-cap" x="874" y="216">one gradient for</text>
-          <text class="dp-h-cap" x="874" y="232">every variable</text>
-
-          <!-- forward arrows -->
-          <path class="dp-h-fwd" d="M144 156 L162 156" marker-end="url(#dp-head-fwd)"/>
-          <path class="dp-h-fwd" d="M292 156 L310 156" marker-end="url(#dp-head-fwd)"/>
-          <path class="dp-h-fwd" d="M440 156 L458 156" marker-end="url(#dp-head-fwd)"/>
-          <path class="dp-h-fwd" d="M660 156 L678 156" marker-end="url(#dp-head-fwd)"/>
-          <path class="dp-h-fwd" d="M840 156 L858 156" marker-end="url(#dp-head-fwd)"/>
-
-          <!-- backward rail -->
-          <path class="dp-h-bwd" d="M922 248 L922 296 L80 296 L80 250" marker-end="url(#dp-head-bwd)"/>
-          <circle class="dp-h-bwd-dot" cx="228" cy="296" r="3.5"/>
-          <circle class="dp-h-bwd-dot" cx="376" cy="296" r="3.5"/>
-          <circle class="dp-h-bwd-dot" cx="560" cy="296" r="3.5"/>
-          <circle class="dp-h-bwd-dot" cx="760" cy="296" r="3.5"/>
-          <text class="dp-h-tiny dp-h-bwd-text" x="560" y="316" text-anchor="middle">one adjoint linear solve per forward solve</text>
-        </svg>
+  <marker id="dp-hf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f7a72"/></marker>
+  <marker id="dp-hb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c98a2e"/></marker>
+  <clipPath id="dp-part-clip"><rect x="692" y="98" width="136" height="94" rx="8"/></clipPath>
+</defs>
+          <text x="16" y="24" font-size="10.5" fill="#1f7a72" font-weight="700" text-anchor="start" letter-spacing="0.8">FORWARD · simulate the print</text>
+          <text x="16" y="54" font-size="10" fill="#1f7a72" font-weight="700" text-anchor="start" letter-spacing="1">01 · INPUT</text>
+          <rect x="16" y="66" width="128" height="180" rx="12" fill="#ffffff" stroke="#dbe4e8" stroke-width="1.2"/>
+          <text x="30" y="92" font-size="13.5" fill="#1a2a32" font-weight="700" text-anchor="start">G-code + θ</text>
+          <rect x="28" y="104" width="104" height="72" rx="6" fill="#f4f8f9" stroke="#dbe4e8"/>
+          <text x="36" y="122" font-family="Menlo,Consolas,monospace" font-size="9.5" fill="#1f7a72" xml:space="preserve">G1 X42 Y18</text>
+          <text x="36" y="138" font-family="Menlo,Consolas,monospace" font-size="9.5" fill="#1f7a72" xml:space="preserve">   E0.84 F1800</text>
+          <text x="36" y="154" font-family="Menlo,Consolas,monospace" font-size="9.5" fill="#1f7a72" xml:space="preserve">G1 X58 Y18</text>
+          <text x="36" y="170" font-family="Menlo,Consolas,monospace" font-size="9.5" fill="#1f7a72" xml:space="preserve">   E1.62 F1800</text>
+          <text x="30" y="204" font-size="11" fill="#5a6d76" font-weight="400" text-anchor="start">θ: flow, speed,</text>
+          <text x="30" y="220" font-size="11" fill="#5a6d76" font-weight="400" text-anchor="start">per-node offsets</text>
+          <text x="164" y="54" font-size="10" fill="#1f7a72" font-weight="700" text-anchor="start" letter-spacing="1">02 · SETUP</text>
+          <rect x="164" y="66" width="128" height="180" rx="12" fill="#ffffff" stroke="#dbe4e8" stroke-width="1.2"/>
+          <text x="178" y="92" font-size="13.5" fill="#1a2a32" font-weight="700" text-anchor="start">Firmware planner</text>
+          <path d="M182 178 L280 178 M182 178 L182 110" fill="none" stroke="#9aaab1" stroke-width="1"/>
+          <path d="M184 176 L208 128 L250 128 L274 176 Z" fill="rgba(61,184,173,0.14)" stroke="#1f7a72" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M184 176 L202 146 L220 176 Z" fill="rgba(201,138,46,0.16)" stroke="#c98a2e" stroke-width="2" stroke-linejoin="round"/>
+          <text x="272" y="192" font-size="10" fill="#5a6d76" font-weight="400" text-anchor="start">t</text>
+          <text x="172" y="116" font-size="10" fill="#5a6d76" font-weight="400" text-anchor="start">v</text>
+          <text x="178" y="212" font-size="11" fill="#5a6d76" font-weight="400" text-anchor="start">speed, acceleration,</text>
+          <text x="178" y="228" font-size="11" fill="#5a6d76" font-weight="400" text-anchor="start">lookahead</text>
+          <rect x="312" y="66" width="128" height="180" rx="12" fill="#ffffff" stroke="#dbe4e8" stroke-width="1.2"/>
+          <text x="326" y="92" font-size="13.5" fill="#1a2a32" font-weight="700" text-anchor="start">Extrusion + bead</text>
+          <path d="M336 120 L416 120 M336 115 L336 125 M416 115 L416 125" fill="none" stroke="#1a2a32" stroke-width="1"/>
+          <text x="376" y="113" font-size="10" fill="#5a6d76" font-weight="400" text-anchor="middle">w</text>
+          <rect x="336" y="130" width="80" height="30" rx="15" fill="#e8862e"/>
+          <rect x="336" y="162" width="80" height="22" rx="11" fill="#f2c08a"/>
+          <text x="326" y="212" font-size="11" fill="#5a6d76" font-weight="400" text-anchor="start">Bowden lag sets</text>
+          <text x="326" y="228" font-size="11" fill="#5a6d76" font-weight="400" text-anchor="start">bead width</text>
+          <text x="460" y="54" font-size="10" fill="#1f7a72" font-weight="700" text-anchor="start" letter-spacing="1">03 · TIME-STEP LOOP</text>
+          <rect x="460" y="66" width="200" height="180" rx="12" fill="rgba(61,184,173,0.07)" stroke="rgba(31,122,114,0.45)" stroke-width="1.2" stroke-dasharray="5 4"/>
+          <rect x="476" y="82" width="168" height="54" rx="9" fill="#ffffff" stroke="#dbe4e8"/>
+          <rect x="476" y="176" width="168" height="54" rx="9" fill="#ffffff" stroke="#dbe4e8"/>
+          <circle cx="500" cy="109" r="14" fill="#f2c08a"/><circle cx="500" cy="109" r="7" fill="#d9542b"/>
+          <text x="522" y="105" font-size="13.5" fill="#1a2a32" font-weight="700" text-anchor="start">Thermal solve</text>
+          <text x="522" y="122" font-size="11" fill="#5a6d76" font-weight="400" text-anchor="start">core + shell per node</text>
+          <path d="M486 203 l5 -8 l6 16 l6 -16 l6 16 l5 -8" fill="none" stroke="#1f7a72" stroke-width="1.8" stroke-linejoin="round"/>
+          <text x="522" y="199" font-size="13.5" fill="#1a2a32" font-weight="700" text-anchor="start">Mechanics solve</text>
+          <text x="522" y="216" font-size="11" fill="#5a6d76" font-weight="400" text-anchor="start">energy minimization</text>
+          <path d="M614 140 C628 150 628 162 614 172" fill="none" stroke="#1f7a72" stroke-width="1.6" marker-end="url(#dp-hf)"/>
+          <path d="M506 172 C492 162 492 150 506 140" fill="none" stroke="#1f7a72" stroke-width="1.6" marker-end="url(#dp-hf)"/>
+          <text x="560" y="160" font-size="10" fill="#5a6d76" font-weight="400" text-anchor="middle">every substep</text>
+          <text x="680" y="54" font-size="10" fill="#1f7a72" font-weight="700" text-anchor="start" letter-spacing="1">04 · OUTPUT</text>
+          <rect x="680" y="66" width="160" height="180" rx="12" fill="#ffffff" stroke="#dbe4e8" stroke-width="1.2"/>
+          <text x="694" y="88" font-size="13.5" fill="#1a2a32" font-weight="700" text-anchor="start">Simulated part</text>
+          <image href="./static/images/printed_part.jpg" x="692" y="98" width="136" height="94" preserveAspectRatio="xMidYMid slice" clip-path="url(#dp-part-clip)"/>
+          <text x="694" y="214" font-size="11" fill="#5a6d76" font-weight="400" text-anchor="start">shape, temperature,</text>
+          <text x="694" y="230" font-size="11" fill="#5a6d76" font-weight="400" text-anchor="start">sag of every bead</text>
+          <text x="860" y="54" font-size="10" fill="#1f7a72" font-weight="700" text-anchor="start" letter-spacing="1">05 · LOSS</text>
+          <rect x="860" y="66" width="124" height="180" rx="12" fill="#ffffff" stroke="rgba(201,138,46,0.55)" stroke-width="1.2"/>
+          <text x="874" y="92" font-size="13.5" fill="#1a2a32" font-weight="700" text-anchor="start">Compare to</text>
+          <text x="874" y="109" font-size="13.5" fill="#1a2a32" font-weight="700" text-anchor="start">the design</text>
+          <text x="922" y="166" font-family="Castoro,Georgia,serif" font-size="30" fill="#c98a2e" text-anchor="middle">∂L/∂θ</text>
+          <text x="874" y="212" font-size="11" fill="#5a6d76" font-weight="400" text-anchor="start">one gradient for</text>
+          <text x="874" y="228" font-size="11" fill="#5a6d76" font-weight="400" text-anchor="start">every variable</text>
+          <path d="M144 156 L162 156" fill="none" stroke="#1f7a72" stroke-width="2.2" marker-end="url(#dp-hf)"/>
+          <path d="M292 156 L310 156" fill="none" stroke="#1f7a72" stroke-width="2.2" marker-end="url(#dp-hf)"/>
+          <path d="M440 156 L458 156" fill="none" stroke="#1f7a72" stroke-width="2.2" marker-end="url(#dp-hf)"/>
+          <path d="M660 156 L678 156" fill="none" stroke="#1f7a72" stroke-width="2.2" marker-end="url(#dp-hf)"/>
+          <path d="M840 156 L858 156" fill="none" stroke="#1f7a72" stroke-width="2.2" marker-end="url(#dp-hf)"/>
+          <path d="M922 248 L922 290 L80 290 L80 250" fill="none" stroke="#c98a2e" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#dp-hb)"/>
+          <circle cx="228" cy="290" r="3.5" fill="#c98a2e"/>
+          <circle cx="376" cy="290" r="3.5" fill="#c98a2e"/>
+          <circle cx="560" cy="290" r="3.5" fill="#c98a2e"/>
+          <circle cx="760" cy="290" r="3.5" fill="#c98a2e"/>
+          <text x="16" y="326" font-size="10.5" fill="#c98a2e" font-weight="700" text-anchor="start" letter-spacing="0.4">BACKWARD · ∂L/∂θ through every solve by implicit differentiation, one adjoint linear solve per forward solve</text>
+          </svg>
         </div>
       </figure>
       <h2 class="subtitle has-text-centered">
@@ -756,48 +729,39 @@
         0.00&nbsp;mm at iteration&nbsp;12.
       </p>
     </div>
-    <div class="dp-sag">
-      <div><span>Iteration 1</span><strong>0.59&nbsp;mm</strong></div>
-      <div><span>Iteration 6</span><strong>0.08&nbsp;mm</strong></div>
-      <div class="is-best"><span>Iteration 12</span><strong>0.00&nbsp;mm</strong></div>
-      <p>Lowest bead, distance below where it was laid</p>
+    <div class="dp-clipgrid">
+        <span></span>
+        <span class="dp-clip-col">Iteration 1<small>0.59&nbsp;mm sag</small></span>
+        <span class="dp-clip-col">Iteration 6<small>0.08&nbsp;mm sag</small></span>
+        <span class="dp-clip-col is-best">Iteration 12<small>0.00&nbsp;mm sag</small></span>
+        <span class="dp-clip-row">Full print</span>
+        <a class="dp-clip" href="./static/videos/flow_full_iter01.mp4" target="_blank" rel="noopener noreferrer">
+          <video src="./static/videos/flow_full_iter01.mp4" poster="./static/videos/flow_full_iter01.jpg"
+                 autoplay muted loop playsinline preload="metadata" aria-label="Full simulated print, iteration 1"></video>
+        </a>
+        <a class="dp-clip" href="./static/videos/flow_full_iter06.mp4" target="_blank" rel="noopener noreferrer">
+          <video src="./static/videos/flow_full_iter06.mp4" poster="./static/videos/flow_full_iter06.jpg"
+                 autoplay muted loop playsinline preload="metadata" aria-label="Full simulated print, iteration 6"></video>
+        </a>
+        <a class="dp-clip" href="./static/videos/flow_full_iter12.mp4" target="_blank" rel="noopener noreferrer">
+          <video src="./static/videos/flow_full_iter12.mp4" poster="./static/videos/flow_full_iter12.jpg"
+                 autoplay muted loop playsinline preload="metadata" aria-label="Full simulated print, iteration 12"></video>
+        </a>
+        <span class="dp-clip-row">Close-up</span>
+        <a class="dp-clip" href="./static/videos/flow_close_iter01.mp4" target="_blank" rel="noopener noreferrer">
+          <video src="./static/videos/flow_close_iter01.mp4" poster="./static/videos/flow_close_iter01.jpg"
+                 autoplay muted loop playsinline preload="metadata" aria-label="Overhang close-up, iteration 1"></video>
+        </a>
+        <a class="dp-clip" href="./static/videos/flow_close_iter06.mp4" target="_blank" rel="noopener noreferrer">
+          <video src="./static/videos/flow_close_iter06.mp4" poster="./static/videos/flow_close_iter06.jpg"
+                 autoplay muted loop playsinline preload="metadata" aria-label="Overhang close-up, iteration 6"></video>
+        </a>
+        <a class="dp-clip" href="./static/videos/flow_close_iter12.mp4" target="_blank" rel="noopener noreferrer">
+          <video src="./static/videos/flow_close_iter12.mp4" poster="./static/videos/flow_close_iter12.jpg"
+                 autoplay muted loop playsinline preload="metadata" aria-label="Overhang close-up, iteration 12"></video>
+        </a>
     </div>
-    <p class="dp-minor">Full print</p>
-    <div class="dp-gallery is-three">
-      <figure class="dp-figure">
-        <video src="./static/videos/flow_full_iter01.mp4" poster="./static/videos/flow_full_iter01.jpg"
-               autoplay muted loop playsinline preload="metadata" aria-label="Simulated print at flow-optimization iteration 1"></video>
-        <figcaption><span class="dp-tag is-sim">Iteration 1</span>lowest bead <strong>0.59&nbsp;mm</strong> below where it was laid</figcaption>
-      </figure>
-      <figure class="dp-figure">
-        <video src="./static/videos/flow_full_iter06.mp4" poster="./static/videos/flow_full_iter06.jpg"
-               autoplay muted loop playsinline preload="metadata" aria-label="Simulated print at flow-optimization iteration 6"></video>
-        <figcaption><span class="dp-tag is-sim">Iteration 6</span>lowest bead <strong>0.08&nbsp;mm</strong> below where it was laid</figcaption>
-      </figure>
-      <figure class="dp-figure">
-        <video src="./static/videos/flow_full_iter12.mp4" poster="./static/videos/flow_full_iter12.jpg"
-               autoplay muted loop playsinline preload="metadata" aria-label="Simulated print at flow-optimization iteration 12"></video>
-        <figcaption><span class="dp-tag is-sim">Iteration 12</span>lowest bead <strong>0.00&nbsp;mm</strong> below where it was laid</figcaption>
-      </figure>
-    </div>
-    <p class="dp-minor">Close-up of the overhang</p>
-    <div class="dp-gallery is-three">
-      <figure class="dp-figure">
-        <video src="./static/videos/flow_close_iter01.mp4" poster="./static/videos/flow_close_iter01.jpg"
-               autoplay muted loop playsinline preload="metadata" aria-label="Close-up of the overhang at iteration 1"></video>
-        <figcaption><span class="dp-tag is-sim">Iteration 1</span>lowest bead <strong>0.59&nbsp;mm</strong> below where it was laid</figcaption>
-      </figure>
-      <figure class="dp-figure">
-        <video src="./static/videos/flow_close_iter06.mp4" poster="./static/videos/flow_close_iter06.jpg"
-               autoplay muted loop playsinline preload="metadata" aria-label="Close-up of the overhang at iteration 6"></video>
-        <figcaption><span class="dp-tag is-sim">Iteration 6</span>lowest bead <strong>0.08&nbsp;mm</strong> below where it was laid</figcaption>
-      </figure>
-      <figure class="dp-figure">
-        <video src="./static/videos/flow_close_iter12.mp4" poster="./static/videos/flow_close_iter12.jpg"
-               autoplay muted loop playsinline preload="metadata" aria-label="Close-up of the overhang at iteration 12"></video>
-        <figcaption><span class="dp-tag is-sim">Iteration 12</span>lowest bead <strong>0.00&nbsp;mm</strong> below where it was laid</figcaption>
-      </figure>
-    </div>
+    <p class="dp-clip-note">Click a clip to open it full size.</p>
 
     <h3 class="title is-4 dp-subhead">Next steps</h3>
     <div class="content has-text-justified">
