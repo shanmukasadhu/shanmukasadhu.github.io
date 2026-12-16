@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="Differentiable 3D Printing for Geometry Optimization: a differentiable simulator of fused filament fabrication, from G-code to the printed shape.">
+  <meta name="keywords" content="differentiable simulation, 3D printing, fused filament fabrication, FFF, shrinkage compensation, support generation">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Differentiable 3D Printing for Geometry Optimization</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">Differentiable 3D Printing for Geometry Optimization</h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><a href="https://www.cs.umd.edu/~ssadhu1/">Shanmuka Sadhu</a></span>
+          </div>
+          <div class="is-size-6 publication-venue">
+            838B Final Project &middot; University of Maryland, College Park
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="./static/pdf/report.pdf"
+                   class="external-link button is-normal is-rounded is-dark"
+                   target="_blank" rel="noopener noreferrer">
+                  <span class="icon">
+                      <i class="fas fa-file-pdf"></i>
+                  </span>
+                  <span>Report</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#report"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fas fa-book-open"></i>
+                  </span>
+                  <span>Read on this page</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="../index.html"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fas fa-home"></i>
+                  </span>
+                  <span>Home</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <figure class="dp-figure">
+        <img src="./static/images/overview.png"
+             alt="Pipeline: G-code input, a one-time setup stage, a time-step loop of thermal and mechanics solves, and a loss objective whose gradient with respect to the print settings is returned"
+             width="1015" height="468" loading="eager">
+      </figure>
+      <h2 class="subtitle has-text-centered">
+        A differentiable model of a fused filament fabrication printer, from the G-code
+        to the final shape of the part, that returns the gradient of that shape with
+        respect to the print settings.
+      </h2>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Overview</h2>
+        <div class="content has-text-justified">
+          <p>
+            We build a differentiable simulator of fused filament fabrication (FFF) and use
+            it to optimize how a part is printed. The printer model is agnostic to the
+            specific FFF printer and material. To match our real-world experiments, we model
+            a stock Creality Ender&nbsp;3 printing PLA, from the G-code to the final shape of
+            the printed part, and return the gradient of that shape with respect to the print
+            settings. We then use those gradients for two tasks: generating removable support
+            structures, shown both in simulation and on a real printer, and compensating for
+            thermal shrinkage, shown in simulation.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Motivation</h2>
+
+    <h3 class="title is-4 dp-subhead">Why precision matters</h3>
+    <div class="content has-text-justified">
+      <p>
+        In medicine, FFF printing has become a promising way to make personalized,
+        comfortable casts and prosthetics [1,&nbsp;2]. In manufacturing, it is used to print
+        brackets, housings and fixtures that are bolted together [3]. The International
+        Space Station has carried FFF printers since 2014 to make spare parts that cannot be
+        shipped quickly [4]. What these uses share is that millimeter-level precision is
+        critical, yet the printing process itself is what undermines it.
+      </p>
+    </div>
+    <figure class="dp-figure">
+      <img src="./static/images/motivation.jpg"
+           alt="(a) A printed forearm cast must follow the scanned limb to within about half a millimetre; (b) a bolted bracket whose hole and spacing errors stop the bolt from passing"
+           width="1774" height="887" loading="lazy">
+      <figcaption>
+        Where sub-millimetre accuracy matters: (a) a cast must follow the scanned limb, and
+        (b) holes and mating features must line up for a bolted assembly to fit.
+      </figcaption>
+    </figure>
+
+    <h3 class="title is-4 dp-subhead">What you design is not what you get</h3>
+    <div class="content has-text-justified">
+      <p>
+        FFF is the most widely used form of 3D printing: it is cheap, uses safe materials and
+        needs no tooling, which makes it the default for one-off and small-batch parts in
+        labs, hospitals, factories, classrooms and homes [5]. Its catch is that the printed
+        part does not match the design. Each line of filament is laid down hot and shrinks as
+        it cools, and because layers cool at different times, the part pulls itself out of
+        shape: walls bow inward, corners lift and holes come out undersized. Material printed
+        over empty space sags before it hardens unless support structures are printed
+        beneath it, and those supports cost material and time and leave marks where they are
+        removed.
+      </p>
+    </div>
+
+    <h3 class="title is-4 dp-subhead">Limitations of existing approaches</h3>
+    <div class="dp-cards">
+      <div class="dp-card">
+        <h4>Trial and error</h4>
+        <p>
+          Most hobbyists tune settings by hand. A warpage study describes experimental
+          optimization as resource-intensive [6].
+        </p>
+        <span class="dp-limit">One test print per setting, and the tuning does not transfer between parts.</span>
+      </div>
+      <div class="dp-card">
+        <h4>Predetermined fixes</h4>
+        <p>
+          Compensation by inverting a predicted deformation: a toolpath method pre-deforms the
+          part so shrinkage brings it to shape, cutting warpage by over 40% on polypropylene
+          and nylon-11 parts [7].
+        </p>
+        <span class="dp-limit">Adjusts geometry, not process variables such as speed or flow; depends on simulation accuracy (about 10.6% average deviation reported for a finite-element prediction [6]); no gradient.</span>
+      </div>
+      <div class="dp-card">
+        <h4>Neural surrogates</h4>
+        <p>
+          A full-factorial design of experiments run through a physics-based thermo-mechanical
+          tool trains machine-learning surrogates [8].
+        </p>
+        <span class="dp-limit">The dataset grows exponentially with the number of design variables, so it suits a handful of global settings, not one offset per toolpath vertex.</span>
+      </div>
+      <div class="dp-card">
+        <h4>Simulation</h4>
+        <p>
+          High-fidelity flow simulations [9] and CFD models of multiphase, multiphysics FFF
+          [10] provide ground truth. Differentiable soft-body simulators exist [11,&nbsp;12].
+        </p>
+        <span class="dp-limit">High-fidelity models are too expensive for an optimization loop; differentiable ones are elastic or purely viscous, with no heat, no melt-to-glass transition, no firmware or extrusion model and no material deposited over time.</span>
+      </div>
+    </div>
+
+    <h3 class="title is-4 dp-subhead">Proposed solution</h3>
+    <div class="content has-text-justified">
+      <p>
+        Getting a print right the first time is an <strong>inverse problem</strong>. We know
+        the shape we want and the end-to-end printing process, including the effect of every
+        printer component, so a simulator can predict the printed result; solving the inverse
+        problem means wrapping that simulator in a search.
+      </p>
+      <p>
+        That search is large. If every toolpath vertex can be shifted, even a simple part has
+        thousands of design variables. Trial and error, grid search, genetic algorithms and
+        Bayesian optimization all need more simulations as the number of variables grows, and
+        estimating each variable's effect by nudging it costs one simulation per variable for
+        a single step of improvement. A <strong>differentiable 3D printer</strong> removes that
+        barrier: besides simulating the final part, it returns how the error in that part
+        changes with every design variable at once, so a standard optimizer can adjust them
+        all together, with each step guided by the physics.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">System design</h2>
+    <div class="content has-text-justified">
+      <p>
+        The printer is simulated in four parts. A one-time setup stage plays the role of the
+        firmware planner. Inside the time-step loop, a thermal solve and a mechanics solve
+        advance the part. Implicit differentiation then carries gradients back through these
+        large iterative solves.
+      </p>
+    </div>
+    <div class="dp-stages">
+      <div>
+        <span class="dp-stage-num">Stage 1</span>
+        <strong>Setup</strong>
+        <p>Firmware planning, extrusion dynamics and bead geometry from the G-code.</p>
+      </div>
+      <div>
+        <span class="dp-stage-num">Stage 2</span>
+        <strong>Thermal solve</strong>
+        <p>Two temperatures per node; how each bead heats and cools.</p>
+      </div>
+      <div>
+        <span class="dp-stage-num">Stage 3</span>
+        <strong>Mechanics solve</strong>
+        <p>Bead positions from an energy minimization each substep.</p>
+      </div>
+      <div>
+        <span class="dp-stage-num">Stage 4</span>
+        <strong>Implicit differentiation</strong>
+        <p>Gradients through every solve at the cost of one linear solve.</p>
+      </div>
+    </div>
+
+    <!-- Setup -->
+    <h3 class="title is-4 dp-subhead">1. Setup</h3>
+    <div class="content has-text-justified">
+      <p>
+        We model the parts of Marlin [13], the open-source firmware used by most 3D printers,
+        that decide when each bead is laid: speed and acceleration limits, lookahead planning
+        and the trapezoidal speed profile. That timing sets how much plastic each bead
+        receives, how long it cools, and when the layers above load it.
+      </p>
+    </div>
+
+    <p class="dp-minor">Speed and acceleration control</p>
+    <div class="content has-text-justified">
+      <p>
+        Marlin executes each G-code move as a block that can go only as fast as the motors
+        allow. For block \(i\) of length \(L_i\) and unit direction \(\mathbf{u}_i\), with
+        \(u_{e,i}\) the filament fed per millimetre of path, the nominal speed and
+        acceleration are the smallest of the requested value and the axis and extruder limits:
+      </p>
+    </div>
+    <div class="dp-eq">
+      \[
+        v_{n,i} = \min\!\Big(F_i,\ \min_k \frac{F^{\max}_k}{|u_{k,i}|},\ \frac{F^{\max}_e}{u_{e,i}}\Big),
+        \qquad
+        a_i = \min\!\Big(a^{\text{move}}_i,\ \min_k \frac{a^{\max}_k}{|u_{k,i}|},\ \frac{a^{\max}_e}{u_{e,i}}\Big),
+      \]
+    </div>
+    <div class="content has-text-justified">
+      <p>
+        where \(k \in \{x, y, z\}\), \(F_i\) is the feed rate requested by the slicer and
+        \(a^{\text{move}}_i\) the printing or travel acceleration.
+      </p>
+    </div>
+    <div class="dp-note">
+      <strong>Differentiability.</strong> The backward pass of \(\min\) follows the branch the
+      forward pass took; on a tie, the gradient is split equally between the tied terms.
+    </div>
+
+    <p class="dp-minor">Lookahead</p>
+    <div class="content has-text-justified">
+      <p>
+        Speed cannot change instantly, so Marlin plans ahead over its queue of moves: every
+        move must be able to slow down in time, and every move must reach its exit speed from
+        its entry speed. Without this, the short segments that make up curves would be timed
+        as if they reached full speed. Starting and ending at rest, Marlin makes two sweeps
+        over the entry and exit speeds \(v_{0,i}, v_{1,i}\):
+      </p>
+    </div>
+    <div class="dp-eq">
+      \[
+        \text{backward:}\ \ v_{0,i} \leftarrow \min\!\Big(v_{0,i}, \sqrt{v_{1,i}^2 + 2a_iL_i}\Big),
+        \qquad
+        \text{forward:}\ \ v_{1,i} \leftarrow \min\!\Big(v_{1,i}, \sqrt{v_{0,i}^2 + 2a_iL_i}\Big).
+      \]
+    </div>
+    <div class="dp-note">
+      <strong>Differentiability.</strong> Both passes are unrolled in PyTorch's computation
+      graph, so the speed of one move affects the timing of its neighbours, as on the real
+      printer: slowing a move also lowers the speed at which the move before it must arrive.
+    </div>
+
+    <p class="dp-minor">Trapezoidal profile</p>
+    <div class="content has-text-justified">
+      <p>
+        Within a move the head accelerates at a constant rate, cruises, then decelerates. If
+        the move is too short to reach cruise speed, the profile becomes a triangle. The
+        cruise speed and duration are
+      </p>
+    </div>
+    <div class="dp-eq">
+      \[
+        v_{c,i} = \max\!\Big(\min\!\Big(v_{n,i}, \sqrt{\tfrac12\big(2a_iL_i + v_{0,i}^2 + v_{1,i}^2\big)}\Big),\ \max(v_{0,i}, v_{1,i})\Big),
+      \]
+      \[
+        \Delta t_i = \frac{v_{c,i}-v_{0,i}}{a_i} + \frac{v_{c,i}-v_{1,i}}{a_i} + \frac{\max(L^{\text{cr}}_i, 0)}{v_{c,i}},
+        \qquad
+        L^{\text{cr}}_i = L_i - \frac{2v_{c,i}^2 - v_{0,i}^2 - v_{1,i}^2}{2a_i}.
+      \]
+    </div>
+    <div class="content has-text-justified">
+      <p>
+        The three terms of \(\Delta t_i\) are the time spent accelerating, decelerating and
+        cruising. Inverted, the same profile gives the time the nozzle passes each point,
+        which is when each node of the bead is laid.
+      </p>
+    </div>
+    <div class="dp-note">
+      <strong>Differentiability.</strong> \(\max(L^{\text{cr}}_i, 0)\) passes a derivative only
+      while the move cruises, but the duration is smooth across the switch, so a move that
+      turns from a trapezoid into a triangle does not make the gradient jump.
+    </div>
+
+    <p class="dp-minor">Extrusion dynamics</p>
+    <div class="content has-text-justified">
+      <p>
+        On a Bowden printer such as the Ender&nbsp;3, the extruder pushes filament through a
+        tube about half a metre long, and the tube, filament and melt act like a spring:
+        pushing stores a volume \(V\) of compressed material whose pressure drives melt out
+        at a rate \(Q\). Molten PLA is shear-thinning, so pressure grows as a power law in flow:
+      </p>
+    </div>
+    <div class="dp-eq">
+      \[
+        \frac{dV}{dt} = \text{feed}(t) - Q(V),
+        \qquad
+        Q(V) = \begin{cases} (V/\kappa)^{1/n}, & V > 0,\\ 0, & V \le 0, \end{cases}
+        \qquad
+        \kappa = \tau_B\, q_{\text{ref}}^{\,1-n},
+      \]
+    </div>
+    <div class="content has-text-justified">
+      <p>
+        with power-law index \(n = 0.4\), Bowden lag \(\tau_B = 0.6\) s (the Linear Advance
+        \(K\)) and reference flow \(q_{\text{ref}} = 2.8\ \text{mm}^3/\text{s}\). Because the
+        actual flow lags the commanded one, beads come out thin after a start, too wide where
+        the head decelerates into a corner, and material keeps oozing after a stop. The
+        equation is integrated with backward Euler in 5&nbsp;ms substeps, each solved by a
+        scalar Newton iteration and differentiated implicitly.
+      </p>
+    </div>
+
+    <p class="dp-minor">Discretization and bead shape</p>
+    <div class="content has-text-justified">
+      <p>
+        Each line of PLA is discretized into nodes, with beads acting as edges between them.
+        A bead's cross-sectional area follows from volume conservation, \(A = V_{\text{act}}/L\).
+        The nominal bead is a stadium of layer height \(h_L\) with semicircular sides, which
+        gives its width:
+      </p>
+    </div>
+    <div class="dp-eq">
+      \[
+        A = (w - h_L)\,h_L + \frac{\pi h_L^2}{4}
+        \quad\Longrightarrow\quad
+        w = \frac{A}{h_L} + h_L\Big(1 - \frac{\pi}{4}\Big).
+      \]
+    </div>
+    <div class="content has-text-justified">
+      <p>
+        When a bead lands, its shape adapts to the surface beneath it [14]: where the surface
+        is within reach of the nozzle, the bead is pressed flat on top and spreads sideways,
+        filling grooves below, until its area equals \(A\).
+      </p>
+    </div>
+
+    <!-- Thermal -->
+    <h3 class="title is-4 dp-subhead">2. Thermal solve</h3>
+    <div class="dp-split">
+      <div class="content has-text-justified">
+        <p>
+          A single temperature per bead is accurate only when heat spreads through the bead
+          much faster than it leaves the surface, which the Biot number
+          \(\text{Bi} = h_c L_c / k_{\text{th}}\) measures; one temperature is fine for
+          \(\text{Bi} \lesssim 0.1\) [15]. For a 0.4&nbsp;&times;&nbsp;0.2&nbsp;mm bead, Bi is
+          about 0.04 in still air but rises to 0.2&ndash;0.3 under the fan jet and on the bed,
+          exactly where a fresh bead cools fastest. Since layers bond at their surfaces, a
+          single mean temperature would overestimate how long an interface stays hot enough
+          to bond.
+        </p>
+        <p>
+          Each node therefore carries <strong>two temperatures</strong>, a core and a surface
+          shell, each holding half of the node's heat capacity. Cores link along the strand
+          and each core to its own shell; the shell exchanges heat with touching beads, the
+          bed, the air and the hot end. Mechanics uses the mean temperature for stiffness and
+          flow, while bonds between layers use the shell temperature. With two unknowns per
+          node, the system stays linear and its backward pass is one more solve with the same
+          matrix.
+        </p>
+      </div>
+      <figure class="dp-figure is-narrow">
+        <img src="./static/images/two_temperature.png"
+             alt="One node, two temperatures: each bead node has a surface shell and a core, each holding half the node's heat capacity"
+             width="354" height="445" loading="lazy">
+        <figcaption>The two-temperature model: a core \(T_c\) and a shell \(T_s\) per node.</figcaption>
+      </figure>
+    </div>
+
+    <div class="content has-text-justified">
+      <p>
+        Heat in the printed material obeys the heat equation, with density
+        \(\rho = 1200\ \text{kg/m}^3\), conductivity \(k_{\text{th}} = 0.13\ \text{W/(m K)}\)
+        and a temperature-dependent specific heat. Integrating over each core and shell gives
+        one ordinary differential equation per lump \(a\):
+      </p>
+    </div>
+    <div class="dp-eq">
+      \[
+        \rho\, c_p(T)\,\frac{\partial T}{\partial t} = \nabla\cdot\big(k_{\text{th}}\nabla T\big)
+        \quad\longrightarrow\quad
+        C_a\,\frac{dT_a}{dt} = \sum_b G_{ab}\,(T_b - T_a) + G^{\text{env}}_a\,(T_{\text{env}} - T_a).
+      \]
+    </div>
+    <div class="content has-text-justified">
+      <p>
+        <strong>Heat capacity</strong> sets how fast beads cool and how long they stay hot
+        enough to flow and bond. A node's heat capacity is \(C = c_p(T)\,m\) with
+        \(m = \rho A \ell\). The specific heat follows Pyda et al. [16]: about
+        1220&ndash;1450&nbsp;J/(kg&nbsp;K) in the glassy state and about
+        2000&ndash;2200&nbsp;J/(kg&nbsp;K) in the melt, joined by a smooth step at the glass
+        transition (\(T_g = 60\)&nbsp;&deg;C), so a molten bead holds about 40% more heat per
+        kelvin. To keep each step linear, \(c_p\) is evaluated at the previous step's
+        temperature. <strong>Heat conductance</strong> between neighbouring parts:
+      </p>
+    </div>
+    <table class="dp-table">
+      <thead>
+        <tr><th>Heat path</th><th>Conductance</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Along a strand, core to core</td><td>\(k_{\text{th}} A / L\)</td></tr>
+        <tr><td>Core to shell, same node</td><td>\(1.86\, k_{\text{th}} P \ell / r_{\text{eff}},\ \ r_{\text{eff}} = 2A/P\)</td></tr>
+        <tr><td>Touching beads, shell to shell</td><td>\(k_{\text{th}}\, s\, w_f\, \ell / h_L\)</td></tr>
+        <tr><td>Shell to bed</td><td>\(h_{\text{bed}}\, s_{\text{bed}}\, w_f\, \ell\)</td></tr>
+        <tr><td>Shell to air</td><td>\((h_c + h_r) \times \text{exposed area}\)</td></tr>
+      </tbody>
+    </table>
+    <div class="content has-text-justified">
+      <p>
+        Here \(P\) is the bead perimeter, \(w_f\) the width of the flat contact face,
+        \(h_{\text{bed}} = 600\ \text{W/(m}^2\text{K)}\), and \(s, s_{\text{bed}} \in [0, 1]\)
+        are smooth contact weights so a contact switches on without a jump. The air
+        coefficient \(h_c\) combines natural and forced convection from a fan jet that
+        follows the nozzle, and \(h_r\) is linearized radiation.
+      </p>
+    </div>
+
+    <!-- Mechanics -->
+    <h3 class="title is-4 dp-subhead">3. Mechanics solve</h3>
+    <div class="content has-text-justified">
+      <p>
+        Time stepping uses implicit (backward) Euler, which is stable for the very stiff
+        elements involved. For a conservative system the implicit Euler step is exactly the
+        minimizer of an energy [17], so instead of simulating each physical effect separately,
+        each substep solves one energy minimization that balances them all. It takes the
+        positions and velocities at the start of the substep and the temperatures from the
+        thermal solve, and returns the new positions \(y\) of the free nodes:
+      </p>
+    </div>
+    <div class="dp-eq">
+      \[
+        y^* = \arg\min_y E(y),
+        \qquad
+        E(y) = \sum_i \frac{m_i}{2h^2}\,\lVert y_i - x_i - h v_i \rVert^2 + g\sum_i m_i\, y_{i,z} + \sum_{\text{edges}} \tfrac12 k_s (L - L_r)^2 + \cdots
+      \]
+    </div>
+    <ul class="dp-terms">
+      <li><span class="dp-term-num">1</span><strong>Inertia</strong>Spring toward the coasting position \(x_i + h v_i\)</li>
+      <li><span class="dp-term-num">2</span><strong>Gravity</strong>Weight of each node.</li>
+      <li><span class="dp-term-num">3</span><strong>Stretching</strong>Elastic (Maxwell rod) spring about a rest length \(L_r\).</li>
+      <li><span class="dp-term-num">4</span><strong>Bending</strong>Resistance to curvature away from the rest curvature [18].</li>
+      <li><span class="dp-term-num">5</span><strong>Bed contact</strong>Smoothed penalty for pressing into the bed.</li>
+      <li><span class="dp-term-num">6</span><strong>Bead&ndash;bead contact</strong>Smoothed penalty for pressing into a neighbouring bead.</li>
+      <li><span class="dp-term-num">7</span><strong>Friction</strong>Resists sideways sliding while resting on a support.</li>
+      <li><span class="dp-term-num">8</span><strong>Bonds</strong>Connections to the bead below or to the bed.</li>
+      <li><span class="dp-term-num">9</span><strong>Nozzle barrier</strong>The nozzle as a physical barrier above the bead.</li>
+      <li><span class="dp-term-num">10</span><strong>Nozzle drag</strong>Fresh material dragged with the moving nozzle.</li>
+      <li><span class="dp-term-num">11</span><strong>Nozzle squeeze</strong>External force pressing the bead down.</li>
+      <li><span class="dp-term-num">12</span><strong>Draw / tow</strong>The strand pulled along behind the nozzle tip.</li>
+    </ul>
+    <div class="content has-text-justified">
+      <p>
+        Temperature enters through the stiffness and viscosity of the stretching, bending and
+        bond terms and through their rest state \((L_r, \kappa_r, r_0)\), which carries each
+        element's memory of past loading and of thermal contraction between solves. Because
+        of the contact, bending and bond terms, the problem is nonlinear and is solved with a
+        damped Newton method: each iteration uses the gradient of \(E\) and a
+        positive-semidefinite model Hessian built from small per-term blocks, solved by an
+        exact sparse Cholesky factorization.
+      </p>
+    </div>
+
+    <!-- Implicit differentiation -->
+    <h3 class="title is-4 dp-subhead">4. Backpropagation via implicit differentiation</h3>
+    <div class="content has-text-justified">
+      <p>
+        Each of the three solves in the forward pass (extrusion, thermal and mechanics)
+        returns a value \(u^*\) defined by a residual equation \(F(u^*, \theta) = 0\), where
+        \(\theta\) collects all of the solve's inputs. Differentiating through hundreds of
+        solver iterations would cost memory in proportion to the iteration count. Instead,
+        using the implicit function theorem, we differentiate the residual condition itself
+        [11]. For a loss \(L\) with upstream gradient \(\bar u = \partial L / \partial u^*\):
+      </p>
+    </div>
+    <div class="dp-eq">
+      \[
+        \partial_u F^{\top}\lambda = \bar u,
+        \qquad
+        \frac{\partial L}{\partial \theta} = -\big(\partial_\theta F\big)^{\top}\lambda.
+      \]
+    </div>
+    <div class="content has-text-justified">
+      <p>
+        Each solve therefore costs one linear solve with the same Jacobian as the forward
+        solve, followed by one vector&ndash;Jacobian product. The three solves differ only in
+        \(F\) and in how the system is solved.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Evaluation</h2>
+    <div class="content has-text-justified">
+      <p>
+        We apply the differentiable printer to two tasks: generating support structures and
+        compensating for shrinkage.
+      </p>
+    </div>
+
+    <h3 class="title is-4 dp-subhead">Support generation</h3>
+    <div class="content has-text-justified">
+      <p>
+        Supports are represented by a coordinate-based neural density field [19] that maps a
+        point \((x, y, z)\) to a density deciding whether a support voxel is placed there.
+        Because the raw field is not guaranteed to be printable, it is passed through
+        Langelaar's additive manufacturing filter [20], a layer-by-layer virtual fabrication
+        filter for density-based topology optimization that enforces an overhang limit
+        (typically 45&deg;). The supports' appearance does not matter as long as they print and
+        hold the part up, so the loss simply minimizes the distance between the printed and
+        intended designs.
+      </p>
+    </div>
+    <div class="dp-gallery is-four">
+      <figure class="dp-figure is-dark">
+        <img src="./static/images/support_sim_1.jpg" alt="Simulated C-bracket with generated supports (orange) under the overhang" loading="lazy">
+        <figcaption><span class="dp-tag is-sim">Sim</span>C-bracket, view 1</figcaption>
+      </figure>
+      <figure class="dp-figure is-dark">
+        <img src="./static/images/support_sim_2.jpg" alt="Simulated C-bracket with generated supports, second view" loading="lazy">
+        <figcaption><span class="dp-tag is-sim">Sim</span>C-bracket, view 2</figcaption>
+      </figure>
+      <figure class="dp-figure">
+        <img src="./static/images/support_real_1.jpg" alt="Printed C-bracket in blue PLA with the generated supports inside the opening" loading="lazy">
+        <figcaption><span class="dp-tag is-real">Real</span>Printed C-bracket</figcaption>
+      </figure>
+      <figure class="dp-figure">
+        <img src="./static/images/support_real_2.jpg" alt="Second printed C-bracket with generated supports" loading="lazy">
+        <figcaption><span class="dp-tag is-real">Real</span>Printed C-bracket</figcaption>
+      </figure>
+    </div>
+    <div class="content has-text-justified">
+      <p>
+        Generated supports for the C-bracket in simulation (left) and printed on the
+        Ender&nbsp;3 (right). The same method on a T-shape, printed with its supports and then
+        with them removed:
+      </p>
+    </div>
+    <div class="dp-gallery is-two">
+      <figure class="dp-figure">
+        <img src="./static/images/tshape_supports.jpg" alt="Printed T-shape with generated supports under both arms" loading="lazy">
+        <figcaption><span class="dp-tag is-real">Real</span>T-shape with generated supports</figcaption>
+      </figure>
+      <figure class="dp-figure">
+        <img src="./static/images/tshape_removed.jpg" alt="The same T-shape after the supports were removed" loading="lazy">
+        <figcaption><span class="dp-tag is-real">Real</span>Supports removed</figcaption>
+      </figure>
+    </div>
+
+    <h3 class="title is-4 dp-subhead">Shrinkage compensation</h3>
+    <div class="content has-text-justified">
+      <p>
+        For shrinkage compensation, the differentiable printer learns an \(x\)-axis offset for
+        every node. Each row below shows the optimization every four epochs, from epoch 0 to
+        epoch 12.
+      </p>
+    </div>
+    <div class="dp-legend">
+      <span class="is-shrunk">Beads that shrank</span>
+      <span class="is-expanded">Beads that expanded</span>
+    </div>
+    <figure class="dp-figure is-dark is-strip">
+      <img src="./static/images/shrink_triangle.png" alt="Shrinkage compensation on a triangle over epochs 0, 4, 8 and 12" loading="lazy">
+      <figcaption><span class="dp-tag is-sim">Sim</span>Triangle
+        <div class="dp-epochs"><span>Epoch 0</span><span>Epoch 4</span><span>Epoch 8</span><span>Epoch 12</span></div>
+      </figcaption>
+    </figure>
+    <figure class="dp-figure is-dark is-strip">
+      <img src="./static/images/shrink_rectangle.png" alt="Shrinkage compensation on a rectangle over epochs 0, 4, 8 and 12" loading="lazy">
+      <figcaption><span class="dp-tag is-sim">Sim</span>Rectangle
+        <div class="dp-epochs"><span>Epoch 0</span><span>Epoch 4</span><span>Epoch 8</span><span>Epoch 12</span></div>
+      </figcaption>
+    </figure>
+    <figure class="dp-figure is-dark is-strip">
+      <img src="./static/images/shrink_square.png" alt="Shrinkage compensation on a square over epochs 0, 4, 8 and 12" loading="lazy">
+      <figcaption><span class="dp-tag is-sim">Sim</span>Square
+        <div class="dp-epochs"><span>Epoch 0</span><span>Epoch 4</span><span>Epoch 8</span><span>Epoch 12</span></div>
+      </figcaption>
+    </figure>
+
+    <h3 class="title is-4 dp-subhead">Next steps</h3>
+    <div class="content has-text-justified">
+      <p>
+        The simulator can already generate supports and compensate for shrinkage. What it
+        does not yet have are baselines from other methods to compare against and metrics
+        that quantify the results; these are the next steps for the project.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="report">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Report</h2>
+    <div class="content has-text-justified">
+      <p>
+        The full project report, with all equations, figures and references.
+        <a href="./static/pdf/report.pdf" target="_blank" rel="noopener noreferrer">Open the PDF in a new tab</a>
+        or <a href="./static/pdf/report.pdf" download="Sadhu_Differentiable_3D_Printing_Report.pdf">download it</a>.
+      </p>
+    </div>
+    <object class="dp-report" data="./static/pdf/report.pdf#view=FitH" type="application/pdf"
+            aria-label="Project report PDF">
+      <div class="dp-report-fallback">
+        Your browser cannot show the PDF here.
+        <a href="./static/pdf/report.pdf">Download the report</a> instead.
+      </div>
+    </object>
+
+    <details class="dp-refs">
+      <summary>References</summary>
+      <ol>
+        <li>D. Ranaldo, F. Zonta, S. Florian, and J. Lazzaro. A facile, semi-automatic protocol for the design and production of 3D printed, anatomical customized orthopedic casts for forearm fractures. <em>Journal of Clinical Orthopaedics and Trauma</em>, 42:102206, 2023.</li>
+        <li>J. Graham, M. Wang, K. Frizzell, C. Watkins, P. Beredjiklian, and M. Rivlin. Conventional vs 3-dimensional printed cast wear comfort. <em>HAND</em>, 15(3):388&ndash;392, 2020.</li>
+        <li>I. Grgi&#263;, M. Karaka&scaron;i&#263;, H. Glava&scaron;, and P. Konjati&#263;. Accuracy of FDM PLA polymer 3D printing technology based on tolerance fields. <em>Processes</em>, 11(10):2810, 2023.</li>
+        <li>T. Prater, N. Werkheiser, F. Ledbetter, D. Timucin, K. Wheeler, and M. Snyder. 3D printing in zero G technology demonstration mission: complete experimental results and summary of related material modeling efforts. <em>The International Journal of Advanced Manufacturing Technology</em>, 101(1&ndash;4):391&ndash;417, 2019.</li>
+        <li>A. Al Rashid and M. Ko&ccedil;. Fused filament fabrication process: A review of numerical simulation techniques. <em>Polymers</em>, 13(20):3534, 2021.</li>
+        <li>M. Farh and V. Gribniak. Thermo-mechanical approach to material extrusion process during fused filament fabrication of polymeric samples. <em>Materials</em>, 18(19):4537, 2025.</li>
+        <li>T. Godderidge, H. Tekinalp, S. Ozcan, N. Garg, and S. Kim. Reducing warpage in additive manufacturing with novel toolpath design. In <em>Proceedings of the ASME 2024 Manufacturing Science and Engineering Conference (MSEC2024)</em>, Volume 1, page V001T01A033, 2024.</li>
+        <li>B. E. Ben Brayek, Y. Qarssis, A. Ghennioui, A. El Hami, and M. Tarfaoui. Accelerating fused filament fabrication FFF optimization with AI-powered digital twins and high-fidelity simulations. <em>The International Journal of Advanced Manufacturing Technology</em>, 142(7&ndash;8):4201&ndash;4228, 2026.</li>
+        <li>H. Xia, J. Lu, and G. Tryggvason. Fully resolved numerical simulations of fused deposition modeling. Part II &ndash; solidification, residual stresses and modeling of the nozzle. <em>Rapid Prototyping Journal</em>, 24(6):973&ndash;987, 2018.</li>
+        <li>X. Ao, S. Lin, J. Liu, H. Xia, and J. Meng. Modeling and self-supporting printing simulation of fuse filament fabrication. <em>Scientific Reports</em>, 14(1):16275, 2024.</li>
+        <li>J. Rojas, E. Sifakis, and L. Kavan. Differentiable implicit soft-body physics. arXiv:2102.05791, 2021.</li>
+        <li>T. Du, K. Wu, P. Ma, S. Wah, A. Spielberg, D. Rus, and W. Matusik. DiffPD: Differentiable projective dynamics. <em>ACM Transactions on Graphics</em>, 41(2):1&ndash;21, 2022.</li>
+        <li>Marlin Firmware contributors. Marlin 3D printer firmware. <a href="https://github.com/MarlinFirmware/Marlin">github.com/MarlinFirmware/Marlin</a>; documentation at <a href="https://marlinfw.org">marlinfw.org</a>.</li>
+        <li>R. Comminal, M. P. Serdeczny, D. B. Pedersen, and J. Spangenberg. Numerical modeling of the strand deposition flow in extrusion-based additive manufacturing. <em>Additive Manufacturing</em>, 20:68&ndash;76, 2018.</li>
+        <li>T. L. Bergman, A. S. Lavine, F. P. Incropera, and D. P. DeWitt. <em>Fundamentals of Heat and Mass Transfer</em>. John Wiley &amp; Sons, 7th edition, 2011.</li>
+        <li>M. Pyda, R. C. Bopp, and B. Wunderlich. Heat capacity of poly(lactic acid). <em>The Journal of Chemical Thermodynamics</em>, 36(9):731&ndash;742, 2004.</li>
+        <li>T. F. Gast, C. Schroeder, A. Stomakhin, C. Jiang, and J. M. Teran. Optimization integrator for large time steps. <em>IEEE Transactions on Visualization and Computer Graphics</em>, 21(10):1103&ndash;1115, 2015.</li>
+        <li>M. Bergou, B. Audoly, E. Vouga, M. Wardetzky, and E. Grinspun. Discrete viscous threads. In <em>ACM SIGGRAPH 2010 Papers</em>, pages 1&ndash;10, 2010.</li>
+        <li>V. Sitzmann, J. N. P. Martel, A. W. Bergman, D. B. Lindell, and G. Wetzstein. Implicit neural representations with periodic activation functions. arXiv:2006.09661, 2020.</li>
+        <li>M. Langelaar. An additive manufacturing filter for topology optimization of print-ready designs. <em>Structural and Multidisciplinary Optimization</em>, 55(3):871&ndash;883, 2017.</li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+</body>
+</html>

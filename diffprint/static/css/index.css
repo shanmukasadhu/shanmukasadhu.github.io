@@ -1,0 +1,422 @@
+/* Base styles shared with the AcoustiCraft project page. */
+body {
+  font-family: 'Noto Sans', sans-serif;
+}
+
+.link-block a {
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+.dnerf {
+  font-variant: small-caps;
+}
+
+.teaser .hero-body {
+  padding-top: 0;
+  padding-bottom: 3rem;
+}
+
+.teaser {
+  font-family: 'Google Sans', sans-serif;
+}
+
+.publication-title,
+.publication-authors {
+  font-family: 'Google Sans', sans-serif;
+}
+
+.publication-venue {
+  color: #555;
+  font-family: 'Google Sans', sans-serif;
+}
+
+.publication-authors a {
+  color: hsl(204, 86%, 53%) !important;
+}
+
+.publication-authors a:hover {
+  text-decoration: underline;
+}
+
+.author-block {
+  display: inline-block;
+}
+
+/* ========================================================================== */
+/* Differentiable 3D printing page                                            */
+/* ========================================================================== */
+:root {
+  --dp-ink: #1a2a32;
+  --dp-muted: #5a6d76;
+  --dp-teal: #1f7a72;
+  --dp-teal-soft: rgba(61, 184, 173, 0.12);
+  --dp-amber: #c98a2e;
+  --dp-line: #dbe4e8;
+  --dp-panel: #f4f8f9;
+}
+
+.dp-subhead {
+  margin-top: 2.5rem !important;
+  margin-bottom: 0.75rem !important;
+  color: var(--dp-ink);
+  letter-spacing: -0.015em;
+}
+
+.dp-minor {
+  font-family: 'Google Sans', 'Noto Sans', sans-serif;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--dp-ink);
+  margin: 1.6rem 0 0.4rem;
+}
+
+.dp-figure {
+  margin: 1.5rem 0;
+  border: 1px solid var(--dp-line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.dp-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dp-figure figcaption {
+  padding: 0.65rem 0.85rem 0.8rem;
+  border-top: 1px solid var(--dp-line);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--dp-muted);
+}
+
+.dp-figure.is-narrow {
+  max-width: 340px;
+}
+
+.dp-figure.is-dark img {
+  background: #12161a;
+}
+
+/* The epoch strips are about 600px wide in the report; keep them at native size. */
+.dp-figure.is-strip {
+  max-width: 640px;
+}
+
+/* Text beside a small figure. */
+.dp-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.dp-split .dp-figure {
+  margin-top: 0;
+}
+
+/* Prior-work cards. */
+.dp-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.dp-card {
+  border: 1px solid var(--dp-line);
+  border-radius: 6px;
+  padding: 0.95rem 1.1rem 1rem;
+  background: #fff;
+}
+
+.dp-card h4 {
+  font-family: 'Google Sans', 'Noto Sans', sans-serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--dp-ink);
+  margin: 0 0 0.35rem;
+}
+
+.dp-card p {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #35474f;
+  margin: 0;
+}
+
+.dp-card .dp-limit {
+  display: block;
+  margin-top: 0.55rem;
+  font-size: 0.82rem;
+  color: var(--dp-amber);
+}
+
+/* Pipeline stage strip. */
+.dp-stages {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 1.25rem 0 0.5rem;
+  border: 1px solid var(--dp-line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.dp-stages > div {
+  padding: 0.8rem 0.95rem 0.9rem;
+  border-left: 1px solid var(--dp-line);
+  background: #fff;
+}
+
+.dp-stages > div:first-child {
+  border-left: 0;
+}
+
+.dp-stages .dp-stage-num {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--dp-teal);
+}
+
+.dp-stages strong {
+  display: block;
+  font-family: 'Google Sans', 'Noto Sans', sans-serif;
+  color: var(--dp-ink);
+  margin: 0.1rem 0 0.25rem;
+}
+
+.dp-stages p {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--dp-muted);
+  margin: 0;
+}
+
+/* "Differentiability" call-outs. */
+.dp-note {
+  margin: 0.9rem 0 1.2rem;
+  padding: 0.7rem 0.95rem;
+  border-left: 3px solid var(--dp-teal);
+  background: var(--dp-teal-soft);
+  border-radius: 0 6px 6px 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #2b3d44;
+}
+
+.dp-note strong {
+  color: var(--dp-teal);
+}
+
+.dp-eq {
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 0.9rem 0;
+  padding: 0.35rem 0;
+}
+
+/* Tables (conductance, parameters). */
+.dp-table {
+  width: 100%;
+  max-width: 640px;
+  border-collapse: collapse;
+  margin: 1rem 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.dp-table th,
+.dp-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--dp-line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.dp-table th {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--dp-muted);
+  font-weight: 600;
+}
+
+/* Energy-term chips. */
+.dp-terms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none !important;
+}
+
+.content ul.dp-terms {
+  margin-left: 0;
+}
+
+.dp-terms li {
+  margin: 0 !important;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--dp-line);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--dp-muted);
+}
+
+.dp-terms li strong {
+  display: block;
+  color: var(--dp-ink);
+  font-size: 0.88rem;
+}
+
+.dp-terms li .dp-term-num {
+  color: var(--dp-teal);
+  font-weight: 700;
+  margin-right: 0.3rem;
+}
+
+/* Result galleries. */
+.dp-gallery {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.dp-gallery.is-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.dp-gallery.is-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dp-gallery .dp-figure {
+  margin: 0;
+}
+
+.dp-gallery .dp-figure img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.dp-gallery.is-two .dp-figure img {
+  aspect-ratio: auto;
+}
+
+.dp-tag {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  margin-right: 0.35rem;
+  vertical-align: 1px;
+}
+
+.dp-tag.is-sim {
+  color: var(--dp-teal);
+  background: var(--dp-teal-soft);
+}
+
+.dp-tag.is-real {
+  color: #8a5a14;
+  background: rgba(201, 138, 46, 0.14);
+}
+
+/* Shrinkage epoch strips. */
+.dp-epochs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0.4rem 0 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dp-muted);
+  text-align: center;
+}
+
+.dp-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.85rem;
+  color: var(--dp-muted);
+}
+
+.dp-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 3px;
+  margin-right: 0.4rem;
+  vertical-align: -1px;
+}
+
+.dp-legend .is-shrunk::before { background: #4a90d9; }
+.dp-legend .is-expanded::before { background: #e8862e; }
+
+/* Embedded report. */
+.dp-report {
+  width: 100%;
+  height: 900px;
+  border: 1px solid var(--dp-line);
+  border-radius: 6px;
+  background: var(--dp-panel);
+}
+
+.dp-report-fallback {
+  padding: 1.5rem;
+  font-size: 0.92rem;
+}
+
+.dp-refs {
+  margin-top: 1rem;
+}
+
+.dp-refs summary {
+  cursor: pointer;
+  font-family: 'Google Sans', 'Noto Sans', sans-serif;
+  font-weight: 700;
+  color: var(--dp-ink);
+}
+
+.dp-refs ol {
+  margin-top: 0.75rem;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: #35474f;
+}
+
+.dp-refs li {
+  margin-bottom: 0.4rem;
+}
+
+@media (max-width: 800px) {
+  .dp-split { grid-template-columns: 1fr; }
+  .dp-split .dp-figure { max-width: 300px; }
+  .dp-cards { grid-template-columns: 1fr; }
+  .dp-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dp-stages > div:nth-child(3) { border-left: 0; }
+  .dp-stages > div:nth-child(n + 3) { border-top: 1px solid var(--dp-line); }
+  .dp-terms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dp-gallery.is-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dp-report { height: 600px; }
+}
+
+@media (max-width: 480px) {
+  .dp-terms { grid-template-columns: 1fr; }
+  .dp-gallery.is-two { grid-template-columns: 1fr; }
+}
